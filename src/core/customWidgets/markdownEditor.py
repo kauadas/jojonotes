@@ -1,8 +1,9 @@
-from PySide6.QtWidgets import QPlainTextEdit, QVBoxLayout, QWidget, QTextEdit, QTabWidget
+from PySide6.QtWidgets import QPlainTextEdit, QHBoxLayout, QVBoxLayout, QWidget, QTextEdit, QTabWidget
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtCore import QSize, QRect, Qt
 from PySide6.QtGui import QColor, QPainter, QTextFormat
 from .ConverterMd import converter
+from .TreeFileView import TreeFileView
 
 class LineNumberArea(QWidget):
     def __init__(self, editor):
@@ -82,14 +83,25 @@ class customTextEdit(QPlainTextEdit):
 class MarkDownEditor(QWidget):
     def __init__(self):
         super().__init__()
-        self.layout_ = QVBoxLayout(self)
+        self.hlayout = QHBoxLayout(self)
+        self.layout_ = QVBoxLayout()
+
+        self.tree_ = TreeFileView()
+        self.tree_.setPath("./")
+        self.tree_.file_select = lambda _: self.load(self.tree_.getFile())
+
+
+        self.hlayout.addWidget(self.tree_, 20)
+
         self.tabs = QTabWidget()
-        self.texteditor = customTextEdit()
-        self.texteditor.setStyleSheet("""
-        QPlainTextEdit {
+        self.tabs.setStyleSheet("""
         background-color: #282a36;
         color: #f8f8f2;
-        }
+""")
+        self.texteditor = customTextEdit()
+        self.texteditor.setStyleSheet("""
+        background-color: #282a36;
+        color: #f8f8f2;
 """)
         
         self.texteditor.textChanged.connect(self.update_markdown)
@@ -100,10 +112,20 @@ class MarkDownEditor(QWidget):
         self.tabs.addTab(self.texteditor, "edit")
         self.tabs.addTab(self.preview, "preview")
 
-        self.layout_.addWidget(self.tabs)
+        self.hlayout.addWidget(self.tabs, 80)
+
+
 
     def update_markdown(self):
         plain_text = self.texteditor.toPlainText()
         convert = converter(plain_text)
         
         self.preview.setHtml(convert)
+
+    def load(self, path):
+        if path:
+            with open(path, "r", encoding="utf-8") as f:
+                data = f.read()
+                f.close()
+
+            self.texteditor.setPlainText(data)
