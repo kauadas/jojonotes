@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (QPlainTextEdit, QHBoxLayout, 
                                QVBoxLayout, QWidget, QTabWidget,
-                               QPushButton, QDialog, QLabel)
+                               QLabel)
 
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWebEngineCore import QWebEngineSettings
@@ -85,12 +85,14 @@ class customTextEdit(QPlainTextEdit):
             bottom = top + int(self.blockBoundingRect(block).height())
             block_number += 1
 
-class MarkDownEditor(QWidget):
+class MarkdownEditor(QWidget):
     def __init__(self):
         super().__init__()
         self.hlayout = QHBoxLayout(self)
-        self.layout_ = QVBoxLayout()
+        self.vlayout = QVBoxLayout()
 
+        self.actualPath = ""
+        
         self.tree_ = TreeFileView()
         self.tree_.context_menu_options = {
             "load": lambda: self.load(self.tree_.getFile()),
@@ -100,33 +102,30 @@ class MarkDownEditor(QWidget):
 
         self.tree_.setPath("./")
         self.tree_.tree.doubleClicked.connect(lambda: self.load(self.tree_.getFile()))
-
-
-        self.hlayout.addWidget(self.tree_, 20)
+        self.hlayout.addWidget(self.tree_, 10)
 
         self.tabs = QTabWidget()
-        self.tabs.setStyleSheet("""
-        background-color: #282a36;
-        color: #f8f8f2;
-""")
+       
+        self.pathLabel = QLabel("**")
+        self.pathLabel.setObjectName("MDPathLabel")
+        self.vlayout.addWidget(self.pathLabel, 1)
+        
         self.texteditor = customTextEdit()
-        self.texteditor.setStyleSheet("""
-        background-color: #282a36;
-        color: #f8f8f2;
-""")
+        
         
         self.texteditor.textChanged.connect(self.update_markdown)
         self.preview = QWebEngineView()
         self.preview.setUrl("about:blank")
-        self.preview.urlChanged.connect(self.on_redirect)
+        self.preview.loadFinished.connect(self.on_redirect)
         settings = self.preview.page().settings().setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True)
-
         self.update_markdown()
+
         
         self.tabs.addTab(self.texteditor, "edit")
         self.tabs.addTab(self.preview, "preview")
 
-        self.hlayout.addWidget(self.tabs, 80)
+        self.vlayout.addWidget(self.tabs, 99)
+        self.hlayout.addLayout(self.vlayout, 90)
 
 
 
@@ -136,20 +135,27 @@ class MarkDownEditor(QWidget):
         
         self.preview.setHtml(convert)
 
+    def select_path(self, path):
+        self.actualPath = path
+        self.pathLabel.setText(path)
+        self.tree_.tree.setCurrentIndex(self.tree_.model.index(path))
+
     def load(self, path):
         if path:
+            self.select_path(path)
             with open(path, "r", encoding="utf-8") as f:
                 data = f.read()
                 f.close()
 
             self.texteditor.setPlainText(data)
 
-        if self.tree_.getPath():
+        elif self.tree_.getPath():
             self.tree_.setPath(self.tree_.getPath())
 
     def save(self):
         path = self.tree_.getFile()
         if path:
+            self.select_path(path)
             with open(path, "w", encoding="utf-8") as f:
                 f.write(self.texteditor.toPlainText())
                 f.close()
@@ -162,8 +168,8 @@ class MarkDownEditor(QWidget):
             text += f"[{name}](file://{path})"
             self.texteditor.setPlainText(text)
 
-    def on_redirect(self, url):
-        url = url.toString()
+    def on_redirect(self, _):
+        url = self.preview.url().toString()
 
         if url.endswith(".md"):
             path = url.replace("file://", "")
