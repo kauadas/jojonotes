@@ -1,0 +1,109 @@
+from PySide6.QtWidgets import QPlainTextEdit, QVBoxLayout, QWidget, QTextEdit, QTabWidget
+from PySide6.QtWebEngineWidgets import QWebEngineView
+from PySide6.QtCore import QSize, QRect, Qt
+from PySide6.QtGui import QColor, QPainter, QTextFormat
+from .ConverterMd import converter
+
+class LineNumberArea(QWidget):
+    def __init__(self, editor):
+        super().__init__(editor)
+        self.editor = editor
+
+    def sizeHint(self):
+        return QSize(self.editor.lineNumberAreaWidth(), 0)
+
+    def paintEvent(self, event):
+        self.editor.lineNumberAreaPaintEvent(event)
+    
+class customTextEdit(QPlainTextEdit):
+    def __init__(self):
+        super().__init__()
+        self.line_number_area = LineNumberArea(self)
+
+        self.blockCountChanged.connect(self.line_number_area_width)
+        self.updateRequest.connect(self.update_linear_number_area)
+
+        self.update_linear_number_area_width(0)
+
+    def line_number_area_width(self):
+        digits = 1
+        max_blocks = max(1, self.blockCount())
+        while max_blocks >= 10:
+            max_blocks /= 10
+            digits += 1
+
+        space = 3 + self.fontMetrics().horizontalAdvance("9") * digits
+        return space
+
+    def update_linear_number_area_width(self, _):
+        self.setViewportMargins(self.line_number_area_width(), 0, 0, 0)
+
+    def update_linear_number_area(self, rect, dy):
+        if dy:
+            self.line_number_area.scroll(0, dy)
+
+        else:
+            self.line_number_area.update(0, rect.y(), self.line_number_area.width(), rect.height())
+        
+        if rect.contains(self.viewport().rect()):
+            self.update_linear_number_area_width(0)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        cr = self.contentsRect()
+        self.line_number_area.setGeometry(QRect(cr.left(), cr.top(), self.line_number_area_width(), cr.height()))
+
+    def lineNumberAreaPaintEvent(self, event):
+        painter = QPainter(self.line_number_area)
+        painter.fillRect(event.rect(), QColor("#393939"))
+
+        block = self.firstVisibleBlock()
+        block_number = block.blockNumber()
+        top = int(self.blockBoundingGeometry(block).translated(self.contentOffset()).top())
+        bottom = top + int(self.blockBoundingRect(block).height())
+
+        while block.isValid() and top <= event.rect().bottom():
+            if block.isVisible() and bottom >= event.rect().top():
+                number = str(block_number + 1)
+                painter.setPen(QColor("#08FA00"))
+                painter.drawText(
+                    0, top, self.line_number_area.width() - 2, self.fontMetrics().height(),
+                    Qt.AlignmentFlag.AlignRight, number
+                )
+
+            block = block.next()
+            top = bottom
+            bottom = top + int(self.blockBoundingRect(block).height())
+            block_number += 1
+
+    
+
+
+class MarkDownEditor(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.layout_ = QVBoxLayout(self)
+        self.tabs = QTabWidget()
+        self.texteditor = customTextEdit()
+        self.texteditor.setStyleSheet("""
+        QPlainTextEdit {
+        background-color: #282a36;
+        color: #f8f8f2;
+        }
+""")
+        
+        self.texteditor.textChanged.connect(self.update_markdown)
+        self.preview = QWebEngineView()
+        self.preview.setUrl("about:blank")
+        self.update_markdown()
+        
+        self.tabs.addTab(self.texteditor, "edit")
+        self.tabs.addTab(self.preview, "preview")
+
+        self.layout_.addWidget(self.tabs)
+
+    def update_markdown(self):
+        plain_text = self.texteditor.toPlainText()
+        convert = converter(plain_text)
+        
+        self.preview.setHtml(convert)
