@@ -1,9 +1,10 @@
-from PySide6.QtGui import QMouseEvent
+from PySide6.QtGui import QAction
+from PySide6.QtCore import Qt, QPoint
 from PySide6.QtWidgets import (QTreeView, QHBoxLayout, QVBoxLayout, QWidget,
-                                QFileSystemModel, QPushButton, QInputDialog, QDialog)
+                                QFileSystemModel, QPushButton, QInputDialog, QMenu)
 from pathlib import Path
 
-from .ConfirmDialog import ConfirmDialog
+from .Dialogs import ConfirmDialog
 
 class ButtonBar(QWidget):
     def __init__(self, treefileview: TreeFileView):
@@ -40,10 +41,8 @@ class ButtonBar(QWidget):
             if dialog.exec():
                 self.tree_.model.remove(self.tree_.tree.currentIndex())
         
-
-
 class TreeFileView(QWidget):
-    def __init__(self):
+    def __init__(self, rootpath: str = "~/", filters: list[str] = ["*.md"]):
         super().__init__()
         self.vlayout = QVBoxLayout(self)
 
@@ -54,22 +53,43 @@ class TreeFileView(QWidget):
         self.model.setNameFilters(["*.md"])
         self.tree = QTreeView()
         self.tree.setModel(self.model)
-        self.tree.doubleClicked.connect(self.on_double_click)
+        for column in range(1, self.model.columnCount()):
+            self.tree.setColumnHidden(column, True)
+
+        self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tree.customContextMenuRequested.connect(self.show_context_menu)
+        self.context_menu_options = {
+            "save": None,
+            "load": None
+        }
 
         self.vlayout.addWidget(self.buttons, 1)
         self.vlayout.addWidget(self.tree, 99)
 
-    def on_double_click(self, _):
-        if self.model.isDir(_):
-            print("dir")
-            self.setPath(self.model.filePath(_))
+    def show_context_menu(self, pos: QPoint):
+        file = self.getFile()
+        if not file:
+            return
 
-        else:
-            self.file_select(_)
+        # 3. Create the QMenu and add QActions
+        menu = QMenu(self)
+        
+        actions = []
 
-    def file_select(self, _):
-        print(self.model.filePath(_))
+        menu.addSection("File")
+        for i in self.context_menu_options.keys():
+            action = QAction(i)
+            actions.append(action)
+            menu.addAction(action)
+            menu.addSeparator()
 
+        for i, action in zip(self.context_menu_options.values(), actions):
+            if i:
+                action.triggered.connect(i)
+
+        # 4. Map local widget coordinates to global screen coordinates and execute
+        global_pos = self.tree.mapToGlobal(pos)
+        menu.exec(global_pos)
     
     def setPath(self, path: str):
         self.tree.setRootIndex(self.model.index(path))

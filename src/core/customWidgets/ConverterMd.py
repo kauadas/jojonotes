@@ -1,48 +1,7 @@
 import markdown as md
 import re
 
-STYLE = """
-body {
-    background-color: #282a36;
-    margin-left: 10px;
-    font-family: sans-serif;
-    
-}
-
-h1, h2, h3, h4, h5, h6 {
-    color: #bd93f9;
-    margin-left: 20px;
-}
-
-p {
-    color: #f8f8f2;
-}
-
-a {
-    color: rgb(255, 255, 255);
-}
-
-a:visited {
-    color: rgb(255, 255, 255);
-}
-
-a:hover {
-    color: rgb(255, 255, 255);
-}
-
-a:active {
-    color: rgb(255, 255, 255);
-}
-
-code {
-    color: #8be9fd;
-}
-
-li {
-    color: #ff5555;
-}
-
-"""
+STYLE =  open("/home/kstocker/Documentos/programação/jojonotes/src/core/customWidgets/md.css").read()
 def converter(text):
   
 

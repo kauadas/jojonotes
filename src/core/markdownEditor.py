@@ -1,9 +1,16 @@
-from PySide6.QtWidgets import QPlainTextEdit, QHBoxLayout, QVBoxLayout, QWidget, QTextEdit, QTabWidget
+from PySide6.QtWidgets import (QPlainTextEdit, QHBoxLayout, 
+                               QVBoxLayout, QWidget, QTabWidget,
+                               QPushButton, QDialog, QLabel)
+
 from PySide6.QtWebEngineWidgets import QWebEngineView
+from PySide6.QtWebEngineCore import QWebEngineSettings
 from PySide6.QtCore import QSize, QRect, Qt
-from PySide6.QtGui import QColor, QPainter, QTextFormat
-from .ConverterMd import converter
-from .TreeFileView import TreeFileView
+from PySide6.QtGui import QColor, QPainter
+from .customWidgets.ConverterMd import converter
+from .customWidgets.TreeFileView import TreeFileView
+from .customWidgets.Dialogs import FileDialog
+
+from pathlib import Path
 
 class LineNumberArea(QWidget):
     def __init__(self, editor):
@@ -15,7 +22,8 @@ class LineNumberArea(QWidget):
 
     def paintEvent(self, event):
         self.editor.lineNumberAreaPaintEvent(event)
-    
+
+
 class customTextEdit(QPlainTextEdit):
     def __init__(self):
         super().__init__()
@@ -77,9 +85,6 @@ class customTextEdit(QPlainTextEdit):
             bottom = top + int(self.blockBoundingRect(block).height())
             block_number += 1
 
-    
-
-
 class MarkDownEditor(QWidget):
     def __init__(self):
         super().__init__()
@@ -87,8 +92,14 @@ class MarkDownEditor(QWidget):
         self.layout_ = QVBoxLayout()
 
         self.tree_ = TreeFileView()
+        self.tree_.context_menu_options = {
+            "load": lambda: self.load(self.tree_.getFile()),
+            "save": self.save,
+            "link file": self.link_file
+        }
+
         self.tree_.setPath("./")
-        self.tree_.file_select = lambda _: self.load(self.tree_.getFile())
+        self.tree_.tree.doubleClicked.connect(lambda: self.load(self.tree_.getFile()))
 
 
         self.hlayout.addWidget(self.tree_, 20)
@@ -107,6 +118,9 @@ class MarkDownEditor(QWidget):
         self.texteditor.textChanged.connect(self.update_markdown)
         self.preview = QWebEngineView()
         self.preview.setUrl("about:blank")
+        self.preview.urlChanged.connect(self.on_redirect)
+        settings = self.preview.page().settings().setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True)
+
         self.update_markdown()
         
         self.tabs.addTab(self.texteditor, "edit")
@@ -129,3 +143,28 @@ class MarkDownEditor(QWidget):
                 f.close()
 
             self.texteditor.setPlainText(data)
+
+        if self.tree_.getPath():
+            self.tree_.setPath(self.tree_.getPath())
+
+    def save(self):
+        path = self.tree_.getFile()
+        if path:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(self.texteditor.toPlainText())
+                f.close()
+
+    def link_file(self):
+        path = self.tree_.getFile()
+        if path:
+            name = Path(path).name
+            text = self.texteditor.toPlainText()
+            text += f"[{name}](file://{path})"
+            self.texteditor.setPlainText(text)
+
+    def on_redirect(self, url):
+        url = url.toString()
+
+        if url.endswith(".md"):
+            path = url.replace("file://", "")
+            self.load(path)
