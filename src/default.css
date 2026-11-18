@@ -48,3 +48,9 @@ li {
     border: 2px solid #bd93f9;
     border-radius: 5px;
 }
+
+QMenu {
+    border: 2px solid #bd93f9;
+    border-radius: 5px;
+    Color: #bd93f9;
+}

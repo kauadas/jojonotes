@@ -39,4 +39,6 @@ if __name__ == "__main__":
     window.show()
 
     app.exec()
+    profile.save("lastState.json")
+    profile.save(profile.root+"/profile.json")
 

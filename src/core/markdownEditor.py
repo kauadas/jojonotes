@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (QPlainTextEdit, QHBoxLayout,
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWebEngineCore import QWebEngineSettings
 from PySide6.QtCore import QSize, QRect, Qt
-from PySide6.QtGui import QColor, QPainter
+from PySide6.QtGui import QColor, QPainter, QShortcut, QKeySequence
 from .customWidgets.ConverterMd import converter
 from .customWidgets.TreeFileView import TreeFileView
 
@@ -85,7 +85,7 @@ class customTextEdit(QPlainTextEdit):
             block_number += 1
 
 class ToolBar(QWidget):
-    def __init__(self, texteditor):
+    def __init__(self, texteditor: QPlainTextEdit):
         super().__init__()
         self.hlayout = QHBoxLayout(self)
         self.texteditor = texteditor
@@ -93,13 +93,21 @@ class ToolBar(QWidget):
 
         self.add_header = QPushButton("#")
         self.add_header.clicked.connect(lambda: self.put_text("# "))
+        
 
         self.add_list = QPushButton("-")
+        
         self.add_list.clicked.connect(lambda: self.put_text("- "))
 
+        self.add_strong = QPushButton("Bold")
+                
+        self.add_strong.clicked.connect(lambda: self.put_text("**Text here**"))
 
         self.hlayout.addWidget(self.add_header)
         self.hlayout.addWidget(self.add_list)
+        self.hlayout.addWidget(self.add_strong)
+
+        self.setMaximumWidth(len(self.children()*30))
 
     def put_text(self, text):
         self.texteditor.insertPlainText(text)
@@ -151,10 +159,15 @@ class MarkdownEditor(QWidget):
         self.vlayout.addWidget(self.tabs, 98)
         self.hlayout.addLayout(self.vlayout, 90)
 
+        save_shortcut = QShortcut(QKeySequence.StandardKey.Save, self)
+        save_shortcut.activated.connect(lambda: self.save(self.actualPath))
+
 
     def set_root_path(self, path: str):        
         self.RootPath = path
         self.tree_.setPath(path)
+        self.tree_.model.setRootPath(path)
+        self.tree_.RootPath = path
 
     def update_markdown(self):
         plain_text = self.texteditor.toPlainText()
@@ -178,11 +191,9 @@ class MarkdownEditor(QWidget):
 
             self.texteditor.setPlainText(data)
 
-        elif self.tree_.getPath():
-            self.tree_.setPath(self.tree_.getPath())
 
-    def save(self):
-        path = self.tree_.getFile()
+    def save(self, path: str):
+        path = self.tree_.getFile() or path
         if path:
             self.select_path(path)
             with open(path, "w", encoding="utf-8") as f:

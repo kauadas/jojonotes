@@ -1,7 +1,7 @@
 from PySide6.QtGui import QAction
 from PySide6.QtCore import Qt, QPoint
 from PySide6.QtWidgets import (QTreeView, QHBoxLayout, QVBoxLayout, QWidget,
-                                QFileSystemModel, QPushButton, QInputDialog, QMenu, QFileDialog)
+                                QFileSystemModel, QPushButton, QInputDialog, QMenu, QFileDialog, QAbstractItemView)
 from pathlib import Path
 import os
 
@@ -12,11 +12,12 @@ class ButtonBar(QWidget):
         super().__init__()
         self.tree_ = treefileview
         self.blayout = QHBoxLayout(self)
-        b1 = QPushButton("↑")
+
+        b1 = QPushButton("Root")
         b2 = QPushButton("+")
         b4 = QPushButton("mkdir")
         b3 = QPushButton("-")
-        b1.clicked.connect(self.backward)
+        b1.clicked.connect(lambda: self.tree_.tree.setCurrentIndex(self.tree_.model.index(self.tree_.RootPath)))
         b2.clicked.connect(self.newfile)
         b4.clicked.connect(self.newdir)
         b3.clicked.connect(self.delfile)
@@ -26,13 +27,9 @@ class ButtonBar(QWidget):
         self.blayout.addWidget(b3)
         
 
-    def backward(self, *args):
-        path = self.tree_.getPath()
-        path = str(Path(path).parent)
-        self.tree_.setPath(path)
 
     def newfile(self, *args):
-        path = self.tree_.getPath() + "/"
+        path = (self.tree_.getPath() or self.tree_.RootPath) + "/"
         print(path)
         filename, ok = QInputDialog.getText(None, "file name", "nome do arquivo")
         if ok and path:
@@ -40,36 +37,47 @@ class ButtonBar(QWidget):
             f.close()
 
     def newdir(self, *args):
-        path = self.tree_.getPath() + "/"
+        path = (self.tree_.getPath() or self.tree_.RootPath) + "/"
         dirname, ok = QInputDialog.getText(None, "dir name", "nome da pasta")
         if ok and path:
-            self.tree_.model.mkdir(self.tree_.tree.currentIndex(), dirname)
+            index = self.tree_.model.index((self.tree_.getPath() or self.tree_.RootPath))
+            self.tree_.model.mkdir(index, dirname)
 
     def delfile(self, *args):
-        file = self.tree_.getFile()
-        if file:
+        file = self.tree_.getFile() or self.tree_.getPath()
+        if file and file != self.tree_.RootPath:
             dialog = ConfirmDialog("deseja deletar este arquivo? \n" + file)
             if dialog.exec():
                 self.tree_.model.remove(self.tree_.tree.currentIndex())
         
 class TreeFileView(QWidget):
-    def __init__(self, rootpath: str = "~/", filters: list[str] = ["*.md"]):
+    def __init__(self, filters: list[str] = ["*.md"]):
         super().__init__()
         self.vlayout = QVBoxLayout(self)
 
         self.buttons = ButtonBar(self)
 
+        self.RootPath = ""
         self.model = QFileSystemModel()
+        self.model.setReadOnly(False)
         self.model.setRootPath("~/")
         self.model.setNameFilters(["*.md"])
+        self.model.setNameFilterDisables(False)
         self.tree = QTreeView()
-        
+        self.tree.setDragEnabled(True)
+        self.tree.setAcceptDrops(True)
+        self.tree.setDropIndicatorShown(True)
+        self.tree.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        self.tree.setDefaultDropAction(Qt.DropAction.MoveAction)
+        self.tree.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+
         self.tree.setModel(self.model)
         for column in range(1, self.model.columnCount()):
             self.tree.setColumnHidden(column, True)
 
         self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self.show_context_menu)
+
         self.context_menu_options = {
             "save": None,
             "load": None
@@ -88,7 +96,7 @@ class TreeFileView(QWidget):
         
         actions = []
 
-        menu.addSection("File")
+        menu.addSection("Options")
         for i in self.context_menu_options.keys():
             action = QAction(i)
             actions.append(action)
@@ -99,9 +107,11 @@ class TreeFileView(QWidget):
             if i:
                 action.triggered.connect(i)
 
-        move = QAction("move")
-        menu.addAction(move)
-        move.triggered.connect(self.MoveTo)
+        menu.addSection("File")
+        menu.addSeparator()
+        remove = QAction("remove")
+        menu.addAction(remove)
+        remove.triggered.connect(self.buttons.delfile)
 
         # 4. Map local widget coordinates to global screen coordinates and execute
         global_pos = self.tree.mapToGlobal(pos)
