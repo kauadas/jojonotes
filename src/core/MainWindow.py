@@ -6,6 +6,6 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.tabs = QTabWidget()
         self.setCentralWidget(self.tabs)
-        self.mkeditor = MarkdownEditor()
+        self.mdeditor = MarkdownEditor()
         
-        self.tabs.addTab(self.mkeditor, "Markdown Editor")
+        self.tabs.addTab(self.mdeditor, "Markdown Editor")

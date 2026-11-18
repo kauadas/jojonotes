@@ -1,8 +1,14 @@
-body {
+* {
     background-color: #282a36;
     margin-left: 10px;
     font-family: sans-serif;
-    
+}
+
+MarkdownEditor #MDPathLabel {
+    border: 2px solid #bd93f9;
+    border-radius: 5px;
+    padding: 5px;
+    color: #bd93f9;
 }
 
 h1, h2, h3, h4, h5, h6 {

@@ -8,7 +8,6 @@ from PySide6.QtCore import QSize, QRect, Qt
 from PySide6.QtGui import QColor, QPainter
 from .customWidgets.ConverterMd import converter
 from .customWidgets.TreeFileView import TreeFileView
-from .customWidgets.Dialogs import FileDialog
 
 from pathlib import Path
 
@@ -120,14 +119,16 @@ class MarkdownEditor(QWidget):
         settings = self.preview.page().settings().setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True)
         self.update_markdown()
 
-        
-        self.tabs.addTab(self.texteditor, "edit")
         self.tabs.addTab(self.preview, "preview")
-
+        self.tabs.addTab(self.texteditor, "edit")
+        
         self.vlayout.addWidget(self.tabs, 99)
         self.hlayout.addLayout(self.vlayout, 90)
 
 
+    def set_root_path(self, path: str):        
+        self.RootPath = path
+        self.tree_.setPath(path)
 
     def update_markdown(self):
         plain_text = self.texteditor.toPlainText()
@@ -137,10 +138,12 @@ class MarkdownEditor(QWidget):
 
     def select_path(self, path):
         self.actualPath = path
-        self.pathLabel.setText(path)
+        print(self.RootPath)
+        self.pathLabel.setText(path.replace(str(self.RootPath), ""))
         self.tree_.tree.setCurrentIndex(self.tree_.model.index(path))
 
     def load(self, path):
+        
         if path:
             self.select_path(path)
             with open(path, "r", encoding="utf-8") as f:
@@ -163,7 +166,7 @@ class MarkdownEditor(QWidget):
     def link_file(self):
         path = self.tree_.getFile()
         if path:
-            name = Path(path).name
+            name = Path(path).name.split(".")[0]
             text = self.texteditor.toPlainText()
             text += f"[{name}](file://{path})"
             self.texteditor.setPlainText(text)
