@@ -91,6 +91,7 @@ class MarkdownEditor(QWidget):
         self.vlayout = QVBoxLayout()
 
         self.actualPath = ""
+        self.styleMD = ""
         
         self.tree_ = TreeFileView()
         self.tree_.context_menu_options = {
@@ -132,7 +133,7 @@ class MarkdownEditor(QWidget):
 
     def update_markdown(self):
         plain_text = self.texteditor.toPlainText()
-        convert = converter(plain_text)
+        convert = converter(plain_text, self.styleMD)
         
         self.preview.setHtml(convert)
 

@@ -33,6 +33,8 @@ if __name__ == "__main__":
 
     window = MainWindow()
     window.mdeditor.set_root_path(profile.root)
+    window.mdeditor.styleMD = app.styleSheet()
+    window.mdeditor.update_markdown()
     window.show()
 
     app.exec()
