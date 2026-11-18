@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (QPlainTextEdit, QHBoxLayout, 
                                QVBoxLayout, QWidget, QTabWidget,
-                               QLabel)
+                               QLabel, QPushButton)
 
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWebEngineCore import QWebEngineSettings
@@ -84,6 +84,30 @@ class customTextEdit(QPlainTextEdit):
             bottom = top + int(self.blockBoundingRect(block).height())
             block_number += 1
 
+class ToolBar(QWidget):
+    def __init__(self, texteditor):
+        super().__init__()
+        self.hlayout = QHBoxLayout(self)
+        self.texteditor = texteditor
+        self.setObjectName("MDToolbar")
+
+        self.add_header = QPushButton("#")
+        self.add_header.clicked.connect(lambda: self.put_text("# "))
+
+        self.add_list = QPushButton("-")
+        self.add_list.clicked.connect(lambda: self.put_text("- "))
+
+
+        self.hlayout.addWidget(self.add_header)
+        self.hlayout.addWidget(self.add_list)
+
+    def put_text(self, text):
+        self.texteditor.insertPlainText(text)
+        self.texteditor.setFocus()
+
+
+
+
 class MarkdownEditor(QWidget):
     def __init__(self):
         super().__init__()
@@ -111,8 +135,6 @@ class MarkdownEditor(QWidget):
         self.vlayout.addWidget(self.pathLabel, 1)
         
         self.texteditor = customTextEdit()
-        
-        
         self.texteditor.textChanged.connect(self.update_markdown)
         self.preview = QWebEngineView()
         self.preview.setUrl("about:blank")
@@ -122,8 +144,11 @@ class MarkdownEditor(QWidget):
 
         self.tabs.addTab(self.preview, "preview")
         self.tabs.addTab(self.texteditor, "edit")
+
+        self.toolbar =ToolBar(self.texteditor)
+        self.vlayout.addWidget(self.toolbar, 1)
         
-        self.vlayout.addWidget(self.tabs, 99)
+        self.vlayout.addWidget(self.tabs, 98)
         self.hlayout.addLayout(self.vlayout, 90)
 
 
@@ -168,9 +193,8 @@ class MarkdownEditor(QWidget):
         path = self.tree_.getFile()
         if path:
             name = Path(path).name.split(".")[0]
-            text = self.texteditor.toPlainText()
-            text += f"[{name}](file://{path})"
-            self.texteditor.setPlainText(text)
+            self.texteditor.textCursor().insertText(f"[{name}](file://{path})")
+            self.texteditor.setFocus()
 
     def on_redirect(self, _):
         url = self.preview.url().toString()

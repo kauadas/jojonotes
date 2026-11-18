@@ -44,3 +44,7 @@ li {
     color: #ff5555;
 }
 
+#MDToolbar QPushButton {
+    border: 2px solid #bd93f9;
+    border-radius: 5px;
+}

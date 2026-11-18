@@ -27,7 +27,8 @@ if __name__ == "__main__":
 
     print(profile.root)
 
-    with open(profile.style, encoding="utf-8") as f:
+    
+    with open(profile.style if profile.style else "default.css", encoding="utf-8") as f:
         app.setStyleSheet(f.read())
         f.close()
 

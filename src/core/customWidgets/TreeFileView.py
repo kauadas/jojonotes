@@ -1,8 +1,9 @@
 from PySide6.QtGui import QAction
 from PySide6.QtCore import Qt, QPoint
 from PySide6.QtWidgets import (QTreeView, QHBoxLayout, QVBoxLayout, QWidget,
-                                QFileSystemModel, QPushButton, QInputDialog, QMenu)
+                                QFileSystemModel, QPushButton, QInputDialog, QMenu, QFileDialog)
 from pathlib import Path
+import os
 
 from .Dialogs import ConfirmDialog
 
@@ -13,13 +14,17 @@ class ButtonBar(QWidget):
         self.blayout = QHBoxLayout(self)
         b1 = QPushButton("↑")
         b2 = QPushButton("+")
+        b4 = QPushButton("mkdir")
         b3 = QPushButton("-")
         b1.clicked.connect(self.backward)
         b2.clicked.connect(self.newfile)
+        b4.clicked.connect(self.newdir)
         b3.clicked.connect(self.delfile)
         self.blayout.addWidget(b1)
         self.blayout.addWidget(b2)
+        self.blayout.addWidget(b4)
         self.blayout.addWidget(b3)
+        
 
     def backward(self, *args):
         path = self.tree_.getPath()
@@ -33,6 +38,12 @@ class ButtonBar(QWidget):
         if ok and path:
             f = open(path+filename, "x")
             f.close()
+
+    def newdir(self, *args):
+        path = self.tree_.getPath() + "/"
+        dirname, ok = QInputDialog.getText(None, "dir name", "nome da pasta")
+        if ok and path:
+            self.tree_.model.mkdir(self.tree_.tree.currentIndex(), dirname)
 
     def delfile(self, *args):
         file = self.tree_.getFile()
@@ -52,6 +63,7 @@ class TreeFileView(QWidget):
         self.model.setRootPath("~/")
         self.model.setNameFilters(["*.md"])
         self.tree = QTreeView()
+        
         self.tree.setModel(self.model)
         for column in range(1, self.model.columnCount()):
             self.tree.setColumnHidden(column, True)
@@ -87,10 +99,23 @@ class TreeFileView(QWidget):
             if i:
                 action.triggered.connect(i)
 
+        move = QAction("move")
+        menu.addAction(move)
+        move.triggered.connect(self.MoveTo)
+
         # 4. Map local widget coordinates to global screen coordinates and execute
         global_pos = self.tree.mapToGlobal(pos)
         menu.exec(global_pos)
-    
+
+    def MoveTo(self):
+        path = self.getFile() or self.getPath()
+        name = Path(path).name
+        path_to_move = QFileDialog.getExistingDirectory(None, "Move to", path)
+        if path_to_move:
+            os.replace(path, path_to_move+"/"+name)
+
+
+        
     def setPath(self, path: str):
         self.tree.setRootIndex(self.model.index(path))
         self.tree.setCurrentIndex(self.model.index(path))
