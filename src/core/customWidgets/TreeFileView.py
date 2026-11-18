@@ -114,8 +114,6 @@ class TreeFileView(QWidget):
         if path_to_move:
             os.replace(path, path_to_move+"/"+name)
 
-
-        
     def setPath(self, path: str):
         self.tree.setRootIndex(self.model.index(path))
         self.tree.setCurrentIndex(self.model.index(path))
