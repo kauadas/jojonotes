@@ -178,8 +178,13 @@ class MarkdownEditor(QWidget):
         self.preview.setHtml(convert)
 
     def file_edited(self):
-        if self.actualPath and self.texteditor.toPlainText() != self.lastEditorContent:
+        saved = self.texteditor.toPlainText() == self.lastEditorContent
+        if self.actualPath and not saved:
             self.pathLabel.setText("*"+self.actualPath.replace(str(self.RootPath), ""))
+
+        elif saved:
+            self.pathLabel.setText(self.actualPath.replace(str(self.RootPath), ""))
+
 
     def select_path(self, path):
         self.actualPath = path
