@@ -28,14 +28,9 @@ if __name__ == "__main__":
     print(profile.root)
 
     
-    with open(profile.style if profile.style else "default.css", encoding="utf-8") as f:
-        app.setStyleSheet(f.read())
-        f.close()
-
+    
     window = MainWindow()
-    window.mdeditor.set_root_path(profile.root)
-    window.mdeditor.styleMD = app.styleSheet()
-    window.mdeditor.update_markdown()
+    window.setProfile(app, profile)
     window.show()
 
     app.exec()

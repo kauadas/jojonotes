@@ -1,11 +1,11 @@
 from PySide6.QtWidgets import (QPlainTextEdit, QHBoxLayout, 
                                QVBoxLayout, QWidget, QTabWidget,
-                               QLabel, QPushButton)
+                               QLabel, QPushButton, QToolBar)
 
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWebEngineCore import QWebEngineSettings
 from PySide6.QtCore import QSize, QRect, Qt
-from PySide6.QtGui import QColor, QPainter, QShortcut, QKeySequence
+from PySide6.QtGui import QColor, QPainter, QShortcut, QKeySequence, QAction
 from .customWidgets.ConverterMd import converter
 from .customWidgets.TreeFileView import TreeFileView
 
@@ -84,36 +84,26 @@ class customTextEdit(QPlainTextEdit):
             bottom = top + int(self.blockBoundingRect(block).height())
             block_number += 1
 
-class ToolBar(QWidget):
-    def __init__(self, texteditor: QPlainTextEdit):
+class ToolBar(QToolBar):
+    def __init__(self, textEditor):
         super().__init__()
-        self.hlayout = QHBoxLayout(self)
-        self.texteditor = texteditor
+        self.textEditor = textEditor
         self.setObjectName("MDToolbar")
+        add_header = QAction("#", textEditor)
+        add_header.triggered.connect(lambda: self.put_text("# "))
+        self.addAction(add_header)
 
-        self.add_header = QPushButton("#")
-        self.add_header.clicked.connect(lambda: self.put_text("# "))
-        
+        add_list = QAction("-", textEditor)
+        add_list.triggered.connect(lambda: self.put_text("- "))
+        self.addAction(add_list)
 
-        self.add_list = QPushButton("-")
-        
-        self.add_list.clicked.connect(lambda: self.put_text("- "))
-
-        self.add_strong = QPushButton("Bold")
-                
-        self.add_strong.clicked.connect(lambda: self.put_text("**Text here**"))
-
-        self.hlayout.addWidget(self.add_header)
-        self.hlayout.addWidget(self.add_list)
-        self.hlayout.addWidget(self.add_strong)
-
-        self.setMaximumWidth(len(self.children()*30))
+        add_strong = QAction("BOLD", textEditor)
+        add_strong.triggered.connect(lambda: self.put_text("**text here**"))
+        self.addAction(add_strong)
 
     def put_text(self, text):
-        self.texteditor.insertPlainText(text)
-        self.texteditor.setFocus()
-
-
+        self.textEditor.insertPlainText(text)
+        self.textEditor.setFocus()
 
 
 class MarkdownEditor(QWidget):
