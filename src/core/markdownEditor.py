@@ -124,6 +124,7 @@ class MarkdownEditor(QWidget):
 
         self.actualPath = ""
         self.styleMD = ""
+        self.lastEditorContent = ""
         
         self.tree_ = TreeFileView()
         self.tree_.context_menu_options = {
@@ -144,6 +145,7 @@ class MarkdownEditor(QWidget):
         
         self.texteditor = customTextEdit()
         self.texteditor.textChanged.connect(self.update_markdown)
+        self.texteditor.textChanged.connect(self.file_edited)
         self.preview = QWebEngineView()
         self.preview.setUrl("about:blank")
         self.preview.loadFinished.connect(self.on_redirect)
@@ -175,6 +177,10 @@ class MarkdownEditor(QWidget):
         
         self.preview.setHtml(convert)
 
+    def file_edited(self):
+        if self.actualPath and self.texteditor.toPlainText() != self.lastEditorContent:
+            self.pathLabel.setText("*"+self.actualPath.replace(str(self.RootPath), ""))
+
     def select_path(self, path):
         self.actualPath = path
         print(self.RootPath)
@@ -184,12 +190,14 @@ class MarkdownEditor(QWidget):
     def load(self, path):
         
         if path:
-            self.select_path(path)
+            
             with open(path, "r", encoding="utf-8") as f:
                 data = f.read()
                 f.close()
-
             self.texteditor.setPlainText(data)
+            self.lastEditorContent = self.texteditor.toPlainText()
+            self.select_path(path)
+            
 
 
     def save(self, path: str):
@@ -199,6 +207,9 @@ class MarkdownEditor(QWidget):
             with open(path, "w", encoding="utf-8") as f:
                 f.write(self.texteditor.toPlainText())
                 f.close()
+            self.lastEditorContent = self.texteditor.toPlainText()
+
+            self.pathLabel.setText(self.actualPath.replace(str(self.RootPath), ""))
 
     def link_file(self):
         path = self.tree_.getFile()
