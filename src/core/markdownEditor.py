@@ -177,13 +177,11 @@ class MarkdownEditor(QWidget):
 
 
     def select_path(self, path):
-        self.actualPath = path
-        print(self.RootPath)
         self.pathLabel.setText(path.replace(str(self.RootPath), ""))
         self.tree_.tree.setCurrentIndex(self.tree_.model.index(path))
 
     def load(self, path):
-        
+        self.actualPath = path
         if path:
             
             with open(path, "r", encoding="utf-8") as f:
@@ -196,8 +194,9 @@ class MarkdownEditor(QWidget):
 
 
     def save(self, path: str):
-        path = self.tree_.getFile() or path
+        path = self.actualPath or path
         if path:
+            self.actualPath = path
             self.select_path(path)
             with open(path, "w", encoding="utf-8") as f:
                 f.write(self.texteditor.toPlainText())

@@ -1,5 +1,6 @@
 from PySide6.QtWidgets import (QMainWindow, QTabWidget, QToolBar)
 from PySide6.QtGui import QAction
+from PySide6.QtCore import Qt
 from .markdownEditor import MarkdownEditor
 from .Configs import Configs
 
@@ -12,29 +13,35 @@ class MainWindowToolBar(QToolBar):
         self.addAction(Configs_)
 
     def showconfigs(self):
-     print('l')
-     configs = Configs(self.mw)
-     configs.exec()
+        print('l')
+        configs = Configs(self.mw)
+        configs.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        configs.exec()
+        
      
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, app):
         super().__init__()
         self.tabs = QTabWidget()
         self.toolBar = MainWindowToolBar(self)
         self.addToolBar(self.toolBar)
+        self.App = app
         self.Profile = None
         self.setCentralWidget(self.tabs)
         self.mdeditor = MarkdownEditor()
         
         self.tabs.addTab(self.mdeditor, "Markdown Editor")
 
-    def setProfile(self, app, Profile):
-        self.Profile = Profile
-        with open(Profile.style if Profile.style else "default.css", encoding="utf-8") as f:
-                app.setStyleSheet(f.read())
-                f.close()
-        
-        self.mdeditor.set_root_path(Profile.root)
-        self.mdeditor.styleMD = app.styleSheet()
-        self.mdeditor.update_markdown()
+    def updateProfile(self, Profile=None):
+        if Profile:
+            self.Profile = Profile
+
+        if self.Profile:
+            with open(self.Profile.style if self.Profile.style else "default.css", encoding="utf-8") as f:
+                    self.App.setStyleSheet(f.read())
+                    f.close()
+            
+            self.mdeditor.set_root_path(self.Profile.root)
+            self.mdeditor.styleMD = self.App.styleSheet()
+            self.mdeditor.update_markdown()

@@ -13,7 +13,7 @@ class ButtonBar(QWidget):
         self.tree_ = treefileview
         self.blayout = QHBoxLayout(self)
 
-        b1 = QPushButton("Root")
+        b1 = QPushButton("Unselect all")
         b2 = QPushButton("+")
         b4 = QPushButton("mkdir")
         b3 = QPushButton("-")
@@ -117,16 +117,11 @@ class TreeFileView(QWidget):
         global_pos = self.tree.mapToGlobal(pos)
         menu.exec(global_pos)
 
-    def MoveTo(self):
-        path = self.getFile() or self.getPath()
-        name = Path(path).name
-        path_to_move = QFileDialog.getExistingDirectory(None, "Move to", path)
-        if path_to_move:
-            os.replace(path, path_to_move+"/"+name)
-
     def setPath(self, path: str):
         self.tree.setRootIndex(self.model.index(path))
         self.tree.setCurrentIndex(self.model.index(path))
+        widget = self.tree.currentIndex().data()
+        print("f", widget)
 
     def getPath(self):
         path = self.model.filePath(self.tree.currentIndex())

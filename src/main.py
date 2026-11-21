@@ -29,8 +29,8 @@ if __name__ == "__main__":
 
     
     
-    window = MainWindow()
-    window.setProfile(app, profile)
+    window = MainWindow(app)
+    window.updateProfile(profile)
     window.show()
 
     app.exec()

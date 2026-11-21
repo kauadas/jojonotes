@@ -54,3 +54,13 @@ QMenu {
     border-radius: 5px;
     Color: #bd93f9;
 }
+
+/* Applies when selected, including when the tree loses focus */
+
+
+QTreeView::item::selected:!active {
+    background-color: #282a36;
+    border: 2px solid #bd93f9;
+    border-radius: 10px;
+}
+
