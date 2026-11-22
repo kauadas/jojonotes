@@ -1,8 +1,28 @@
 import markdown as md
 import re
 
+checklist_pattern = r"^\s*[-*+]\s+\[([ xX])\]\s+(.+)$"
+def setCheckList(text: str):
+    
+    new_text = ""
+    for line in text.splitlines():
+        checklist = re.match(checklist_pattern, line)
+
+        if checklist:
+            completed = " checked" if checklist.group(1).lower() == "x" else ""
+            new_text += f'''<div id="checklist">
+            <input type="checkbox"/{completed}>
+            <label>{checklist.group(2)}</label>
+            </div>'''
+
+        else:
+            new_text += line + "\n"
+
+    return new_text
+
 def converter(text, STYLE):
     css = "<style>\n%s\n</style>" % STYLE
+    text = setCheckList(text)
     return css + md.markdown(text, extensions=[
         'fenced_code', 'tables', 'extra', 'abbr', 'attr_list', 'def_list', 'footnotes', 'md_in_html',
         'admonition', 'codehilite', 'legacy_attrs', 'legacy_em', 'meta', 'nl2br', 'sane_lists', 'smarty', 'toc', 'wikilinks'

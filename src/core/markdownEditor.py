@@ -4,7 +4,8 @@ from PySide6.QtWidgets import (QPlainTextEdit, QHBoxLayout,
 
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWebEngineCore import QWebEngineSettings
-from PySide6.QtCore import QSize, QRect, Qt
+from PySide6.QtWebChannel import QWebChannel
+from PySide6.QtCore import QSize, QRect, Qt, Slot
 from PySide6.QtGui import QColor, QPainter, QShortcut, QKeySequence, QAction
 from .customWidgets.ConverterMd import converter
 from .customWidgets.TreeFileView import TreeFileView

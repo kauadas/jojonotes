@@ -34,6 +34,8 @@ if __name__ == "__main__":
     window.show()
 
     app.exec()
+    if window.mdeditor.actualPath:
+        profile.last_file = window.mdeditor.actualPath
     profile.save("lastState.json")
     profile.save(profile.root+"/profile.json")
 

@@ -44,4 +44,8 @@ class MainWindow(QMainWindow):
             
             self.mdeditor.set_root_path(self.Profile.root)
             self.mdeditor.styleMD = self.App.styleSheet()
+
             self.mdeditor.update_markdown()
+            if self.Profile.last_file:
+                self.mdeditor.load(self.Profile.last_file)
+            
