@@ -1,14 +1,12 @@
 from PySide6.QtWidgets import (QPlainTextEdit, QHBoxLayout, 
                                QVBoxLayout, QWidget, QTabWidget,
-                               QLabel, QPushButton, QToolBar)
+                               QLabel, QToolBar)
 
-from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWebEngineCore import QWebEngineSettings
-from PySide6.QtWebChannel import QWebChannel
-from PySide6.QtCore import QSize, QRect, Qt, Slot
+from PySide6.QtCore import QSize, QRect, Qt, QUrl
 from PySide6.QtGui import QColor, QPainter, QShortcut, QKeySequence, QAction
 from .customWidgets.ConverterMd import converter
 from .customWidgets.TreeFileView import TreeFileView
+from .customWidgets.CustomPreview import MarkdownPreview
 
 from pathlib import Path
 
@@ -137,10 +135,9 @@ class MarkdownEditor(QWidget):
         self.texteditor = customTextEdit()
         self.texteditor.textChanged.connect(self.update_markdown)
         self.texteditor.textChanged.connect(self.file_edited)
-        self.preview = QWebEngineView()
-        self.preview.setUrl("about:blank")
-        self.preview.loadFinished.connect(self.on_redirect)
-        settings = self.preview.page().settings().setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True)
+        self.preview = MarkdownPreview()
+        self.preview.bridge.redirected.connect(self.on_redirect)
+        self.preview.bridge.check.connect(self.on_checklist_changed)
         self.update_markdown()
 
         self.tabs.addTab(self.preview, "preview")
@@ -167,6 +164,7 @@ class MarkdownEditor(QWidget):
         convert = converter(plain_text, self.styleMD)
         
         self.preview.setHtml(convert)
+        
 
     def file_edited(self):
         saved = self.texteditor.toPlainText() == self.lastEditorContent
@@ -213,9 +211,27 @@ class MarkdownEditor(QWidget):
             self.texteditor.textCursor().insertText(f"[{name}](file://{path})")
             self.texteditor.setFocus()
 
-    def on_redirect(self, _):
-        url = self.preview.url().toString()
+    def on_checklist_changed(self,id, state):
+        
+        line = int(id.replace("CB", ""))
+        text = self.texteditor.toPlainText().splitlines()
+        actual = text[line]
+        if state:
+            text[line] = actual.replace("[ ]", "[X]")
 
+        else:
+            symbol = "[X]" if "[X]" in actual else "[x]"
+            text[line] = actual.replace(symbol, "[ ]")
+
+        self.texteditor.setPlainText("\n".join(text))
+
+        
+
+    def on_redirect(self, _):
+        url = QUrl(_).toString()
         if url.endswith(".md"):
             path = url.replace("file://", "")
             self.load(path)
+
+
+        

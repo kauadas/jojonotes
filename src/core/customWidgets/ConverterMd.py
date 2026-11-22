@@ -5,18 +5,22 @@ checklist_pattern = r"^\s*[-*+]\s+\[([ xX])\]\s+(.+)$"
 def setCheckList(text: str):
     
     new_text = ""
+    i = 0
     for line in text.splitlines():
         checklist = re.match(checklist_pattern, line)
 
         if checklist:
             completed = " checked" if checklist.group(1).lower() == "x" else ""
-            new_text += f'''<div id="checklist">
-            <input type="checkbox"/{completed}>
+            new_text += f'''<div class="checklist">
+            <input type="checkbox" id="CB{i}"{completed}/>
             <label>{checklist.group(2)}</label>
             </div>'''
+            
 
         else:
             new_text += line + "\n"
+
+        i += 1
 
     return new_text
 

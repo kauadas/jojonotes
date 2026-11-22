@@ -2,7 +2,7 @@ from PySide6.QtWidgets import QApplication
 from core.MainWindow import MainWindow
 from core.ProfileCreator import ProfileCreator
 from core.DataClasses import Profile
-
+import sys
 import os
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -11,7 +11,8 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
 if __name__ == "__main__":
-    app = QApplication([])
+    sys.argv.append("--disable-web-security")
+    app = QApplication(sys.argv)
     
     dirs = os.listdir(os.getcwd())
 
@@ -33,6 +34,7 @@ if __name__ == "__main__":
     window.updateProfile(profile)
     window.show()
 
+    
     app.exec()
     if window.mdeditor.actualPath:
         profile.last_file = window.mdeditor.actualPath
