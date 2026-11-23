@@ -2,7 +2,7 @@ from PySide6.QtWidgets import (QPlainTextEdit, QHBoxLayout,
                                QVBoxLayout, QWidget, QTabWidget,
                                QLabel, QToolBar)
 
-from PySide6.QtCore import QSize, QRect, Qt, QUrl
+from PySide6.QtCore import QSize, QRect, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QPainter, QShortcut, QKeySequence, QAction
 from .customWidgets.ConverterMd import converter
 from .customWidgets.TreeFileView import TreeFileView
@@ -106,6 +106,7 @@ class ToolBar(QToolBar):
 
 
 class MarkdownEditor(QWidget):
+    Saved = Signal()
     def __init__(self):
         super().__init__()
         self.hlayout = QHBoxLayout(self)
@@ -203,6 +204,7 @@ class MarkdownEditor(QWidget):
             self.lastEditorContent = self.texteditor.toPlainText()
 
             self.pathLabel.setText(self.actualPath.replace(str(self.RootPath), ""))
+            self.Saved.emit()
 
     def link_file(self):
         path = self.tree_.getFile()

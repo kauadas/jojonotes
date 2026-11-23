@@ -3,6 +3,7 @@ from PySide6.QtGui import QAction
 from PySide6.QtCore import Qt
 from .markdownEditor import MarkdownEditor
 from .Configs import Configs
+from .NodesView import NodeCanvas
 
 class MainWindowToolBar(QToolBar):
     def __init__(self, mainwindow):
@@ -30,9 +31,14 @@ class MainWindow(QMainWindow):
         self.Profile = None
         self.setCentralWidget(self.tabs)
         self.mdeditor = MarkdownEditor()
+        self.nodeCanvas = NodeCanvas()
+        self.mdeditor.tree_.model.dataChanged.connect(self.nodeCanvas.reload)
+        self.mdeditor.Saved.connect(self.nodeCanvas.reload)
+
+        self.tabs.addTab(self.nodeCanvas, "Node View")
         
         self.tabs.addTab(self.mdeditor, "Markdown Editor")
-
+        
     def updateProfile(self, Profile=None):
         if Profile:
             self.Profile = Profile
@@ -48,4 +54,5 @@ class MainWindow(QMainWindow):
             self.mdeditor.update_markdown()
             if self.Profile.last_file:
                 self.mdeditor.load(self.Profile.last_file)
-            
+
+            self.nodeCanvas.loadPath(self.Profile.root)
