@@ -1,11 +1,11 @@
 from PySide6.QtGui import QAction, QDropEvent
 from PySide6.QtCore import Qt, QPoint, Signal
 from PySide6.QtWidgets import (QTreeView, QHBoxLayout, QVBoxLayout, QWidget,
-                                QFileSystemModel, QPushButton, QInputDialog, QMenu, QAbstractItemView)
+                                QFileSystemModel, QPushButton, QInputDialog, QMenu,
+                                  QAbstractItemView, QMessageBox)
 from pathlib import Path
 import os
 
-from .Dialogs import ConfirmDialog
 
 class ButtonBar(QWidget):
     def __init__(self, treefileview: TreeFileView):
@@ -38,6 +38,9 @@ class ButtonBar(QWidget):
                 f = open(path+filename, "x")
                 f.close()
 
+            else:
+                QMessageBox.warning(self, "aviso", "não foi possivel criar o arquivo \n extensão incompativel")
+
     def newdir(self, *args):
         path = (self.tree_.getPath() or self.tree_.RootPath) + "/"
         dirname, ok = QInputDialog.getText(None, "dir name", "nome da pasta")
@@ -48,8 +51,15 @@ class ButtonBar(QWidget):
     def delfile(self, *args):
         file = self.tree_.getFile() or self.tree_.getPath()
         if file and file != self.tree_.RootPath:
-            dialog = ConfirmDialog("deseja deletar este arquivo? \n" + file)
-            if dialog.exec():
+            reply = QMessageBox.warning(
+            self,
+            "delete file",
+            "Do you want to continue?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+            )
+
+            if reply == QMessageBox.StandardButton.Yes:
                 self.tree_.model.remove(self.tree_.tree.currentIndex())
 
         
@@ -57,11 +67,11 @@ class TreeFileView(QWidget):
     def __init__(self, filters: list[str] = ["*.md"]):
         super().__init__()
         self.vlayout = QVBoxLayout(self)
-
         self.buttons = ButtonBar(self)
 
         self.RootPath = ""
         self.filters = filters
+
         self.model = QFileSystemModel()
         self.model.setReadOnly(False)
         self.model.setRootPath("~/")
@@ -95,7 +105,6 @@ class TreeFileView(QWidget):
         if not file:
             return
 
-        # 3. Create the QMenu and add QActions
         menu = QMenu(self)
         
         actions = []
@@ -117,7 +126,6 @@ class TreeFileView(QWidget):
         menu.addAction(remove)
         remove.triggered.connect(self.buttons.delfile)
 
-        # 4. Map local widget coordinates to global screen coordinates and execute
         global_pos = self.tree.mapToGlobal(pos)
         menu.exec(global_pos)
 
@@ -140,14 +148,3 @@ class TreeFileView(QWidget):
             return None
         
         return path
-
-if __name__ == '__main__':
-    from PySide6.QtWidgets import QApplication
-    import sys
-    app = QApplication(sys.argv)
-    editor = TreeFileView()
-    editor.setPath("/home/kstocker/")
-    editor.setWindowTitle("Editor PySide6 com Numeração de Linhas")
-    editor.resize(800, 600)
-    editor.show()
-    sys.exit(app.exec())

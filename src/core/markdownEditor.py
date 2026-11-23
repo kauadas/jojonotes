@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (QPlainTextEdit, QHBoxLayout, 
                                QVBoxLayout, QWidget, QTabWidget,
-                               QLabel, QToolBar)
+                               QLabel, QToolBar, QMessageBox)
 
 from PySide6.QtCore import QSize, QRect, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QPainter, QShortcut, QKeySequence, QAction
@@ -22,15 +22,12 @@ class LineNumberArea(QWidget):
     def paintEvent(self, event):
         self.editor.lineNumberAreaPaintEvent(event)
 
-
 class customTextEdit(QPlainTextEdit):
     def __init__(self):
         super().__init__()
         self.line_number_area = LineNumberArea(self)
-
         self.blockCountChanged.connect(self.line_number_area_width)
         self.updateRequest.connect(self.update_linear_number_area)
-
         self.update_linear_number_area_width(0)
 
     def line_number_area_width(self):
@@ -154,7 +151,6 @@ class MarkdownEditor(QWidget):
         save_shortcut = QShortcut(QKeySequence.StandardKey.Save, self)
         save_shortcut.activated.connect(lambda: self.save(self.actualPath))
 
-
     def set_root_path(self, path: str):        
         self.RootPath = path
         self.tree_.setPath(path)
@@ -166,7 +162,6 @@ class MarkdownEditor(QWidget):
         convert = converter(plain_text, self.styleMD)
         
         self.preview.setHtml(convert)
-        
 
     def file_edited(self):
         saved = self.texteditor.toPlainText() == self.lastEditorContent
@@ -175,7 +170,6 @@ class MarkdownEditor(QWidget):
 
         elif saved:
             self.pathLabel.setText(self.actualPath.replace(str(self.RootPath), ""))
-
 
     def select_path(self, path):
         self.pathLabel.setText(path.replace(str(self.RootPath), ""))
@@ -203,6 +197,7 @@ class MarkdownEditor(QWidget):
 
             self.pathLabel.setText(self.actualPath.replace(str(self.RootPath), ""))
             self.Saved.emit()
+            QMessageBox.warning(self, "aviso", "Arquivo salvo com sucesso!")
 
     def link_file(self):
         path = self.tree_.getFile()
@@ -224,8 +219,6 @@ class MarkdownEditor(QWidget):
             text[line] = actual.replace(symbol, "[ ]")
 
         self.texteditor.setPlainText("\n".join(text))
-
-        
 
     def on_redirect(self, _):
         url = QUrl(_).toString()

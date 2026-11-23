@@ -12,7 +12,6 @@ import math
 colors = [QColor("#ff5555"), QColor("#bd93f9"), QColor("#8be9fd")]
 KR = 64e+5
 KP = 0.5
-
 NODEFILE = "NodeFile.json"
 
 class Edge(QGraphicsPathItem):
@@ -91,7 +90,6 @@ class NodeCanvas(QGraphicsView):
             self.scene_.addItem(node)
             self.nodes[n] = node
 
-
         for n, f in nodes_json.items():
             for n2 in f:
                 if n2 in self.nodes:
@@ -141,9 +139,6 @@ class NodeCanvas(QGraphicsView):
             if delta_x != 0 or delta_y != 0:
                 n1.setPos(p1.x() + delta_x, p1.y() + delta_y)
                 n1.updatePaths()
-
-
-
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if (event.button() == Qt.MouseButton.RightButton):

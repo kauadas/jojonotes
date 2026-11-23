@@ -64,7 +64,7 @@ QTreeView::item::selected:!active {
     border-radius: 10px;
 }
 
-#checklist {
+.checklist {
     background-color: #282a36;
     color: #ff5555;
 }
