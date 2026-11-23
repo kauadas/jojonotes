@@ -7,9 +7,6 @@ import os
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-
-
-
 if __name__ == "__main__":
     sys.argv.append("--disable-web-security")
     app = QApplication(sys.argv)

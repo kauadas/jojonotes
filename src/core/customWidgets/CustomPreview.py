@@ -63,10 +63,6 @@ class Bridge(QObject):
     def on_redirect(self, url: str):
         self.redirected.emit(url)
 
-from PySide6.QtWebEngineCore import QWebEnginePage
-
-
-
 class MarkdownPreview(QWebEngineView):
     def __init__(self):
         super().__init__()
