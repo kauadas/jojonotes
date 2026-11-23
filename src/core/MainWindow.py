@@ -32,12 +32,13 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.tabs)
         self.mdeditor = MarkdownEditor()
         self.nodeCanvas = NodeCanvas()
-        self.mdeditor.tree_.model.dataChanged.connect(self.nodeCanvas.reload)
+        self.mdeditor.tree_.model.rowsInserted.connect(self.nodeCanvas.reload)
+        self.mdeditor.tree_.model.rowsMoved.connect(self.nodeCanvas.reload)
+        self.mdeditor.tree_.model.rowsRemoved.connect(self.nodeCanvas.reload)
         self.mdeditor.Saved.connect(self.nodeCanvas.reload)
-
-        self.tabs.addTab(self.nodeCanvas, "Node View")
         
         self.tabs.addTab(self.mdeditor, "Markdown Editor")
+        self.tabs.addTab(self.nodeCanvas, "Node View")
         
     def updateProfile(self, Profile=None):
         if Profile:

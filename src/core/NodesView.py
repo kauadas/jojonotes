@@ -9,7 +9,7 @@ import json
 import os
 import math
 
-edge_colors = [QColor("#ff5555"), QColor("#bd93f9"), QColor("#8be9fd")]
+colors = [QColor("#ff5555"), QColor("#bd93f9"), QColor("#8be9fd")]
 KR = 64e+5
 KP = 0.5
 
@@ -75,8 +75,6 @@ class NodeCanvas(QGraphicsView):
 
         x, y = -1000, 0
         for n, f in nodes_json.items():
-            n = Path(n).name
-
             if n in self.nodes_pos:
                  x,y = self.nodes_pos[n]
 
@@ -86,16 +84,18 @@ class NodeCanvas(QGraphicsView):
                 x += dp * porcent_x/100
                 y += dp * (100 - porcent_x)/100
 
-            node = Node(n, x, y, 20 + len(f)*15)
+            size = 20 + len(f)*15
+            color = size // 95 * len(colors)
+            color = int(min(len(colors)-1, color))
+            node = Node(n, x, y, size, colors[color])
             self.scene_.addItem(node)
             self.nodes[n] = node
 
 
         for n, f in nodes_json.items():
-            n = Path(n).name
             for n2 in f:
-                n2 = Path(n2).name
-                self.add_connection(self.nodes[n], self.nodes[n2])
+                if n2 in self.nodes:
+                    self.add_connection(self.nodes[n], self.nodes[n2])
 
     def reload(self):
         if self.path:
@@ -166,14 +166,14 @@ class NodeCanvas(QGraphicsView):
         return super().mouseReleaseEvent(event)
 
 class Node(QGraphicsEllipseItem):
-    def __init__(self,title, x, y, size):
+    def __init__(self,title, x, y, size, color):
         super().__init__(-size/2,-size/2, size, size)
         self.setPos(x, y)
         self.size = size
-        self.setBrush(QBrush(random.choice(edge_colors)))
+        self.setBrush(color)
         self.setPen(QPen(QColor("#555555"), 1.5))
         self.setFlags(QGraphicsEllipseItem.ItemIsMovable | QGraphicsEllipseItem.ItemIsSelectable)
-        self.label = QGraphicsTextItem(title, self)
+        self.label = QGraphicsTextItem(Path(title).name, self)
         self.label.setDefaultTextColor(Qt.white)        
         self.label.setPos(-size/2,size/2)
         self.paths = {}

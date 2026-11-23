@@ -1,7 +1,7 @@
-from PySide6.QtGui import QAction
-from PySide6.QtCore import Qt, QPoint
+from PySide6.QtGui import QAction, QDropEvent
+from PySide6.QtCore import Qt, QPoint, Signal
 from PySide6.QtWidgets import (QTreeView, QHBoxLayout, QVBoxLayout, QWidget,
-                                QFileSystemModel, QPushButton, QInputDialog, QMenu, QFileDialog, QAbstractItemView)
+                                QFileSystemModel, QPushButton, QInputDialog, QMenu, QAbstractItemView)
 from pathlib import Path
 import os
 
@@ -33,8 +33,10 @@ class ButtonBar(QWidget):
         print(path)
         filename, ok = QInputDialog.getText(None, "file name", "nome do arquivo")
         if ok and path:
-            f = open(path+filename, "x")
-            f.close()
+            extension = "*."+filename.split(".")[-1]
+            if extension in self.tree_.filters:
+                f = open(path+filename, "x")
+                f.close()
 
     def newdir(self, *args):
         path = (self.tree_.getPath() or self.tree_.RootPath) + "/"
@@ -49,6 +51,7 @@ class ButtonBar(QWidget):
             dialog = ConfirmDialog("deseja deletar este arquivo? \n" + file)
             if dialog.exec():
                 self.tree_.model.remove(self.tree_.tree.currentIndex())
+
         
 class TreeFileView(QWidget):
     def __init__(self, filters: list[str] = ["*.md"]):
@@ -58,10 +61,11 @@ class TreeFileView(QWidget):
         self.buttons = ButtonBar(self)
 
         self.RootPath = ""
+        self.filters = filters
         self.model = QFileSystemModel()
         self.model.setReadOnly(False)
         self.model.setRootPath("~/")
-        self.model.setNameFilters(["*.md"])
+        self.model.setNameFilters(filters)
         self.model.setNameFilterDisables(False)
         self.tree = QTreeView()
         self.tree.setDragEnabled(True)

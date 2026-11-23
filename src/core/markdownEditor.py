@@ -9,6 +9,7 @@ from .customWidgets.TreeFileView import TreeFileView
 from .customWidgets.CustomPreview import MarkdownPreview
 
 from pathlib import Path
+import os
 
 class LineNumberArea(QWidget):
     def __init__(self, editor):
@@ -181,9 +182,8 @@ class MarkdownEditor(QWidget):
         self.tree_.tree.setCurrentIndex(self.tree_.model.index(path))
 
     def load(self, path):
-        self.actualPath = path
-        if path:
-            
+        if path and os.path.isfile(path):
+            self.actualPath = path
             with open(path, "r", encoding="utf-8") as f:
                 data = f.read()
                 f.close()
@@ -191,8 +191,6 @@ class MarkdownEditor(QWidget):
             self.lastEditorContent = self.texteditor.toPlainText()
             self.select_path(path)
             
-
-
     def save(self, path: str):
         path = self.actualPath or path
         if path:
