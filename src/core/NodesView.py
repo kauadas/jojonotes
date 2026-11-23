@@ -5,13 +5,15 @@ from PySide6.QtGui import QMouseEvent, QPainter, QBrush, QColor, QPen, QPainterP
 from .Nodes.FileNodes import getNodes
 from pathlib import Path
 import random
+import json
+import os
 import math
 
 edge_colors = [QColor("#ff5555"), QColor("#bd93f9"), QColor("#8be9fd")]
 KR = 64e+5
 KP = 0.5
 
-
+NODEFILE = "NodeFile.json"
 
 class Edge(QGraphicsPathItem):
     def __init__(self, node0: Node, node1: Node):
@@ -46,6 +48,7 @@ class NodeCanvas(QGraphicsView):
         self.timer.timeout.connect(self.magnetic)
         self.timer.start()
         self.nodes = {}
+        self.nodes_pos = {}
         
 
     def add_connection(self, node0, node1):
@@ -63,17 +66,31 @@ class NodeCanvas(QGraphicsView):
         self.path = path
         nodes_json = getNodes(path)
         self.nodes = {}
-        x, y = 0, 0
+        self.nodes_pos = {}
+        pos_path = self.path+"/"+NODEFILE
+        if os.path.isfile(pos_path):
+             with open(pos_path, encoding="utf-8") as f:
+                  self.nodes_pos = json.load(f)
+                  f.close()
+
+        x, y = -1000, 0
         for n, f in nodes_json.items():
             n = Path(n).name
+
+            if n in self.nodes_pos:
+                 x,y = self.nodes_pos[n]
+
+            else:
+                dp = random.choice([-120,120])
+                porcent_x = random.randint(0, 100)
+                x += dp * porcent_x/100
+                y += dp * (100 - porcent_x)/100
+
             node = Node(n, x, y, 20 + len(f)*15)
             self.scene_.addItem(node)
             self.nodes[n] = node
-            dp = random.choice([-120,120])
-            porcent_x = random.randint(0, 100)
-            x += dp * porcent_x/100
-            y += dp * (100 - porcent_x)/100
-    
+
+
         for n, f in nodes_json.items():
             n = Path(n).name
             for n2 in f:
@@ -82,7 +99,15 @@ class NodeCanvas(QGraphicsView):
 
     def reload(self):
         if self.path:
+            self.save()
             self.loadPath(self.path)
+
+    def save(self):
+        for n, v in self.nodes.items():
+             pos = v.scenePos()
+             self.nodes_pos[n] = [pos.x(), pos.y()]
+        with open(self.path+"/"+NODEFILE, "w", encoding="utf-8") as f:
+             json.dump(self.nodes_pos, f, indent=4)
 
     def magnetic(self):
         for n1 in self.nodes.values():
@@ -129,7 +154,6 @@ class NodeCanvas(QGraphicsView):
         pos = event.pos()
         if self.moving and self.last_move:
             delta = pos - self.last_move
-            print("ok")
             self.horizontalScrollBar().setValue(self.horizontalScrollBar().value() - delta.x())
             self.verticalScrollBar().setValue(self.verticalScrollBar().value() - delta.y())
 

@@ -25,8 +25,6 @@ if __name__ == "__main__":
 
     print(profile.root)
 
-    
-    
     window = MainWindow(app)
     window.updateProfile(profile)
     window.show()
@@ -37,4 +35,5 @@ if __name__ == "__main__":
         profile.last_file = window.mdeditor.actualPath
     profile.save("lastState.json")
     profile.save(profile.root+"/profile.json")
+    window.nodeCanvas.save()
 
