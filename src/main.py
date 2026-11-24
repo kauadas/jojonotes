@@ -5,21 +5,24 @@ from core.DataClasses import Profile
 import sys
 import os
 
+EXECUTABLE_PATH = os.path.dirname(sys.executable)
+
+LAST_STATE = EXECUTABLE_PATH+"/lastState.json"
+
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 if __name__ == "__main__":
     sys.argv.append("--disable-web-security")
     app = QApplication(sys.argv)
-    dirs = os.listdir(os.getcwd())
 
-    if "lastState.json" not in dirs:
+    if not os.path.isfile(LAST_STATE):
         pc = ProfileCreator()
         done = pc.exec()
         profile = pc.profile
-        profile.save("lastState.json")
+        profile.save(LAST_STATE)
         profile.save(profile.root+"/profile.json")
     else:
-        profile = Profile.load("lastState.json")
+        profile = Profile.load(LAST_STATE)
 
     window = MainWindow(app)
     window.updateProfile(profile)
@@ -28,7 +31,7 @@ if __name__ == "__main__":
     app.exec()
     if window.mdeditor.actualPath:
         profile.last_file = window.mdeditor.actualPath
-    profile.save("lastState.json")
+    profile.save(LAST_STATE)
     profile.save(profile.root+"/profile.json")
     window.nodeCanvas.save()
 

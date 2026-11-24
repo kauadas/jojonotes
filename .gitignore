@@ -3,3 +3,6 @@
 tests/*
 notes/*
 lastState.json
+build/*
+dist/*
+*.spec
