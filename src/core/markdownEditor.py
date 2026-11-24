@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import (QPlainTextEdit, QHBoxLayout, 
                                QVBoxLayout, QWidget, QTabWidget,
-                               QLabel, QToolBar, QMessageBox)
+                               QLabel, QToolBar)
 
 from PySide6.QtCore import QSize, QRect, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QPainter, QShortcut, QKeySequence, QAction
@@ -197,7 +197,7 @@ class MarkdownEditor(QWidget):
 
             self.pathLabel.setText(self.actualPath.replace(str(self.RootPath), ""))
             self.Saved.emit()
-            QMessageBox.warning(self, "aviso", "Arquivo salvo com sucesso!")
+            
 
     def link_file(self):
         path = self.tree_.getFile()
