@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import (QWidget, QDialog, QLabel, QVBoxLayout, QScrollArea, QHBoxLayout, QFileDialog, QLineEdit, QPushButton)
 from PySide6.QtCore import Qt
 from pathlib import Path
+from .DataClasses import Profile
 
 class Configs(QDialog):
     def __init__(self, MainWindow):
@@ -25,6 +26,11 @@ class Configs(QDialog):
         name_profile.addWidget(self.name_label)
         name_profile.addWidget(self.name_input)
 
+        self.changeProfile_layout = QHBoxLayout()
+        self.InputProfile = QPushButton("trocar Perfil")
+        self.InputProfile.pressed.connect(self.get_profile)
+        self.changeProfile_layout.addWidget(self.InputProfile, 1)
+
         self.root_layout = QHBoxLayout()
         label2 = QLabel("Pasta do Perfil: ")
         self.rootPath = ""
@@ -43,6 +49,7 @@ class Configs(QDialog):
 
 
         vlayout.addLayout(name_profile, 2)
+        vlayout.addLayout(self.changeProfile_layout)
         vlayout.addLayout(self.root_layout, 2)
         vlayout.addLayout(self.style_layout, 2)
         vlayout.addStretch()
@@ -80,6 +87,21 @@ class Configs(QDialog):
             if path:
                 self.mainWindow.Profile.style = path
                 self.Input3.setText(Path(path).name)
+
+    def get_profile(self):
+                path, _ = QFileDialog.getOpenFileName(
+                                    self,
+                                    "Selecione um profile.json",
+                                    "",
+                                    "profile.json"
+                                )
+                        
+                if path:
+
+                    print(path)
+                    profile = Profile.load(path)
+                    self.mainWindow.updateProfile(profile)
+                    self.done(1)
 
     def ok(self):
          self.mainWindow.updateProfile()

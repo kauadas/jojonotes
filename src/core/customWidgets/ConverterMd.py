@@ -1,7 +1,9 @@
 import markdown as md
 import re
+import latex2mathml.converter
 
 checklist_pattern = r"^\s*[-*+]\s+\[([ xX])\]\s+(.+)$"
+latex_pattern = r"(?s)\$\$(.+?)\$\$"
 def setCheckList(text: str):
     
     new_text = ""
@@ -24,9 +26,24 @@ def setCheckList(text: str):
 
     return new_text
 
+def latexConverter(text: str):
+
+    latexs = re.findall(latex_pattern, text)
+    for latex in latexs:
+        try:
+            html = latex2mathml.converter.convert(latex, display="block")
+        except:
+            html = latex
+
+        text = text.replace(f"$${latex}$$", html)
+
+
+    return text
 def converter(text, STYLE):
     css = "<style>\n%s\n</style>" % STYLE
+
     text = setCheckList(text)
+    text = latexConverter(text)
     return css + md.markdown(text, extensions=[
         'fenced_code', 'tables', 'extra', 'abbr', 'attr_list', 'def_list', 'footnotes', 'md_in_html',
         'admonition', 'codehilite', 'legacy_attrs', 'legacy_em', 'meta', 'nl2br', 'sane_lists', 'smarty', 'toc', 'wikilinks'

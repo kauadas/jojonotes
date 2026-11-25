@@ -184,6 +184,12 @@ class MarkdownEditor(QWidget):
             self.texteditor.setPlainText(data)
             self.lastEditorContent = self.texteditor.toPlainText()
             self.select_path(path)
+        elif not path:
+            self.actualPath = ""
+            self.texteditor.setPlainText("")
+            self.lastEditorContent = self.texteditor.toPlainText()
+
+
             
     def save(self, path: str):
         path = self.actualPath or path

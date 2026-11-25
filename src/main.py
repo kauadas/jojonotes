@@ -7,7 +7,8 @@ import os
 
 EXECUTABLE_PATH = os.path.dirname(sys.executable)
 
-LAST_STATE = EXECUTABLE_PATH+"/lastState.json"
+
+LAST_STATE = EXECUTABLE_PATH+"/lastState.json" if getattr(sys, 'frozen', False) else "lastState.json"
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
