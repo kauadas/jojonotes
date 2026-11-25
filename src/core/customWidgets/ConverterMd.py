@@ -44,7 +44,7 @@ def converter(text, STYLE):
 
     text = setCheckList(text)
     text = latexConverter(text)
-    return css + md.markdown(text, extensions=[
+    return css + md.markdown(text, extensions=["nl2br",
         'fenced_code', 'tables', 'extra', 'abbr', 'attr_list', 'def_list', 'footnotes', 'md_in_html',
         'admonition', 'codehilite', 'legacy_attrs', 'legacy_em', 'meta', 'nl2br', 'sane_lists', 'smarty', 'toc', 'wikilinks'
     ],output_format="html")
