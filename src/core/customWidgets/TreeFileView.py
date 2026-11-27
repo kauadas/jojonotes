@@ -14,18 +14,18 @@ class ButtonBar(QWidget):
         self.tree_ = treefileview
         self.blayout = QHBoxLayout(self)
 
-        b1 = QPushButton("Unselect all")
-        b2 = QPushButton("+")
-        b4 = QPushButton("mkdir")
-        b3 = QPushButton("-")
-        b1.clicked.connect(lambda: self.tree_.tree.setCurrentIndex(self.tree_.model.index(self.tree_.RootPath)))
-        b2.clicked.connect(self.newfile)
-        b4.clicked.connect(self.newdir)
-        b3.clicked.connect(self.delfile)
-        self.blayout.addWidget(b1)
-        self.blayout.addWidget(b2)
-        self.blayout.addWidget(b4)
-        self.blayout.addWidget(b3)
+        button_unselect = QPushButton("Unselect all")
+        add_file = QPushButton("+")
+        mkdir = QPushButton("mkdir")
+        delete = QPushButton("-")
+        button_unselect.clicked.connect(lambda: self.tree_.tree.setCurrentIndex(self.tree_.model.index(self.tree_.RootPath)))
+        add_file.clicked.connect(self.newfile)
+        mkdir.clicked.connect(self.newdir)
+        delete.clicked.connect(self.delfile)
+        self.blayout.addWidget(button_unselect)
+        self.blayout.addWidget(add_file)
+        self.blayout.addWidget(mkdir)
+        self.blayout.addWidget(delete)
         
 
 

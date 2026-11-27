@@ -17,10 +17,10 @@ class Configs(QDialog):
         self.ScrollArea.setWidgetResizable(True)
         self.ScrollArea.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)        
         vlayout = QVBoxLayout(self.scrollcontainer)
-        Label0 = QLabel("Profile")
-        Label0.setMaximumHeight(100)
+        ProfileTitle = QLabel("Profile")
+        ProfileTitle.setMaximumHeight(100)
     
-        vlayout.addWidget(Label0, 1)
+        vlayout.addWidget(ProfileTitle, 1)
         name_profile = QHBoxLayout()
         self.name_label = QLabel("name ")
         self.name_input = QLineEdit()

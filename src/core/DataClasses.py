@@ -3,11 +3,12 @@ import json
 __all__ = ["Profile"]
 
 class Profile:
-    def __init__(self, name: str, style: str, rootPath: str, lastFile: str | None = None):
+    def __init__(self, name: str, style: str, rootPath: str, lastFile: str | None = None, language: str):
         self.name = name
         self.style = style
         self.root = rootPath
         self.last_file = lastFile
+        self.language = 
 
     @classmethod
     def load(cls, file: str) -> Profile:
@@ -18,8 +19,9 @@ class Profile:
         style = data.get("style")
         root = data.get("root")
         last_file = data.get("last_file")
+        language = data.get("language")
 
-        return cls(name, style, root, last_file)
+        return cls(name, style, root, last_file, language)
 
     def save(self, file: str):
         data = {

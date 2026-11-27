@@ -8,29 +8,29 @@ class ProfileCreator(QDialog):
         super().__init__()
         self.VLayout = QVBoxLayout(self)
 
-        Label0 = QLabel("Olá! Por favor preencha as informações abaixo para criarmos um perfil. \n" \
+        Title = QLabel("Olá! Por favor preencha as informações abaixo para criarmos um perfil. \n" \
                         "neste perfil armazenaremos suas notas e configurações.")
 
         self.name_layout = QHBoxLayout()
-        label1 = QLabel("Nome do Perfil: ")
-        self.Input = QLineEdit()
-        self.name_layout.addWidget(label1, 1)
-        self.name_layout.addWidget(self.Input, 1)
+        name = QLabel("Nome do Perfil: ")
+        self.nameInput = QLineEdit()
+        self.name_layout.addWidget(name, 1)
+        self.name_layout.addWidget(self.nameInput, 1)
 
         self.root_layout = QHBoxLayout()
-        label2 = QLabel("Pasta do Perfil: ")
+        rootLabel = QLabel("Pasta do Perfil: ")
         self.rootPath = ""
-        self.Input2 = QPushButton("Select Dir.")
-        self.Input2.pressed.connect(self.get_root_dir)
-        self.root_layout.addWidget(label2, 1)
-        self.root_layout.addWidget(self.Input2, 1)
+        self.rootInput = QPushButton("Select Dir.")
+        self.rootInput.pressed.connect(self.get_root_dir)
+        self.root_layout.addWidget(rootLabel, 1)
+        self.root_layout.addWidget(self.rootInput, 1)
 
         self.style_layout = QHBoxLayout()
-        label3 = QLabel("Tema: ")
+        StyleLabel = QLabel("Tema: ")
         self.stylePath = ""
         self.Input3 = QPushButton("Padrão.")
         self.Input3.pressed.connect(self.get_style_file)
-        self.style_layout.addWidget(label3, 1)
+        self.style_layout.addWidget(StyleLabel, 1)
         self.style_layout.addWidget(self.Input3, 1)
 
         self.buttons = QHBoxLayout()
@@ -42,7 +42,7 @@ class ProfileCreator(QDialog):
         self.buttons.addWidget(ok)
         self.buttons.addWidget(cancel)
 
-        self.VLayout.addWidget(Label0, 1)
+        self.VLayout.addWidget(Title, 1)
         self.VLayout.addLayout(self.name_layout, 99)
         self.VLayout.addLayout(self.root_layout, 99)
         self.VLayout.addLayout(self.style_layout, 99)
