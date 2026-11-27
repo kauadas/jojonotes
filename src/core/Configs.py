@@ -3,6 +3,8 @@ from PySide6.QtCore import Qt
 from pathlib import Path
 from .DataClasses import Profile
 
+__all__ = ["Configs"]
+
 class Configs(QDialog):
     def __init__(self, MainWindow):
         super().__init__()

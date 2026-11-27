@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QTreeView, QHBoxLayout, QVBoxLayout, QWidget,
 from pathlib import Path
 import os
 
+__all__ = ["TreeFileView"]
 
 class ButtonBar(QWidget):
     def __init__(self, treefileview: TreeFileView):

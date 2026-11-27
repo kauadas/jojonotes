@@ -11,6 +11,8 @@ from .customWidgets.CustomPreview import MarkdownPreview
 from pathlib import Path
 import os
 
+__all__ = ["MarkdownEditor"]
+
 class LineNumberArea(QWidget):
     def __init__(self, editor):
         super().__init__(editor)

@@ -14,6 +14,8 @@ KR = 64e+5
 KP = 0.5
 NODEFILE = "NodeFile.json"
 
+__all__ = ["NodeCanvas"]
+
 class Edge(QGraphicsPathItem):
     def __init__(self, node0: Node, node1: Node):
         super().__init__()

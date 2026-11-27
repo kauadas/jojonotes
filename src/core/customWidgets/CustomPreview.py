@@ -3,10 +3,10 @@ from PySide6.QtWebEngineCore import QWebEngineSettings, QWebEngineScript, QWebEn
 from PySide6.QtCore import QObject
 from PySide6.QtWebChannel import QWebChannel
 
-from PySide6.QtCore import QFile, QUrl, Slot, Signal
+from PySide6.QtCore import QFile, Slot, Signal
 
 
-
+__all__ = ["MarkdownPreview"]
 
 def get_webchannel_js():
     file = QFile(":/qtwebchannel/qwebchannel.js")

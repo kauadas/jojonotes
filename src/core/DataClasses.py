@@ -1,5 +1,7 @@
 import json
 
+__all__ = ["Profile"]
+
 class Profile:
     def __init__(self, name: str, style: str, rootPath: str, lastFile: str | None = None):
         self.name = name

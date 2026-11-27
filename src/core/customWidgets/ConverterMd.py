@@ -2,6 +2,7 @@ import markdown as md
 import re
 import latex2mathml.converter
 
+__all__ = ["converter"]
 checklist_pattern = r"^\s*[-*+]\s+\[([ xX])\]\s+(.+)$"
 latex_pattern = r"(?s)\$\$(.+?)\$\$"
 def setCheckList(text: str):

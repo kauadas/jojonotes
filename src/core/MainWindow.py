@@ -5,6 +5,8 @@ from .markdownEditor import MarkdownEditor
 from .Configs import Configs
 from .NodesView import NodeCanvas
 
+__all__ = ["MainWindow"]
+
 class MainWindowToolBar(QToolBar):
     def __init__(self, mainwindow):
         super().__init__()
