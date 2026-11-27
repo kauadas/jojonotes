@@ -17,22 +17,23 @@ class MainWindowToolBar(QToolBar):
 
     def showconfigs(self):
         print('l')
-        configs = Configs(self.mw)
+        configs = Configs(self.mw, self.mw.language)
         configs.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         configs.exec()
         
      
 
 class MainWindow(QMainWindow):
-    def __init__(self, app):
+    def __init__(self, app, language):
         super().__init__()
         self.tabs = QTabWidget()
         self.toolBar = MainWindowToolBar(self)
         self.addToolBar(self.toolBar)
         self.App = app
+        self.language = language
         self.Profile = None
         self.setCentralWidget(self.tabs)
-        self.mdeditor = MarkdownEditor()
+        self.mdeditor = MarkdownEditor(language)
         self.nodeCanvas = NodeCanvas()
         self.mdeditor.tree_.model.rowsInserted.connect(self.nodeCanvas.reload)
         self.mdeditor.tree_.model.rowsMoved.connect(self.nodeCanvas.reload)

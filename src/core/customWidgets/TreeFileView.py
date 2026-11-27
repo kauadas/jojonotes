@@ -9,14 +9,15 @@ import os
 __all__ = ["TreeFileView"]
 
 class ButtonBar(QWidget):
-    def __init__(self, treefileview: TreeFileView):
+    def __init__(self, treefileview: TreeFileView, language):
         super().__init__()
         self.tree_ = treefileview
+        self.language = language
         self.blayout = QHBoxLayout(self)
 
-        button_unselect = QPushButton("Unselect all")
+        button_unselect = QPushButton(language["TreeFileView"]["button_unselect"])
         add_file = QPushButton("+")
-        mkdir = QPushButton("mkdir")
+        mkdir = QPushButton(language["TreeFileView"]["mkdir"])
         delete = QPushButton("-")
         button_unselect.clicked.connect(lambda: self.tree_.tree.setCurrentIndex(self.tree_.model.index(self.tree_.RootPath)))
         add_file.clicked.connect(self.newfile)
@@ -32,7 +33,7 @@ class ButtonBar(QWidget):
     def newfile(self, *args):
         path = (self.tree_.getPath() or self.tree_.RootPath) + "/"
         print(path)
-        filename, ok = QInputDialog.getText(None, "file name", "nome do arquivo")
+        filename, ok = QInputDialog.getText(None, "file name", self.language["TreeFileView"]["file_name"])
         if ok and path:
             extension = "*."+filename.split(".")[-1]
             if extension in self.tree_.filters:
@@ -40,11 +41,11 @@ class ButtonBar(QWidget):
                 f.close()
 
             else:
-                QMessageBox.warning(self, "aviso", "não foi possivel criar o arquivo \n extensão incompativel")
+                QMessageBox.warning(self, "aviso", self.language["TreeFileView"]["file_extension_warning"])
 
     def newdir(self, *args):
         path = (self.tree_.getPath() or self.tree_.RootPath) + "/"
-        dirname, ok = QInputDialog.getText(None, "dir name", "nome da pasta")
+        dirname, ok = QInputDialog.getText(None, "dir name", self.language["TreeFileView"]["dir_name"])
         if ok and path:
             index = self.tree_.model.index((self.tree_.getPath() or self.tree_.RootPath))
             self.tree_.model.mkdir(index, dirname)
@@ -55,7 +56,7 @@ class ButtonBar(QWidget):
             reply = QMessageBox.warning(
             self,
             "delete file",
-            "Do you want to continue?",
+            self.language["TreeFileView"]["del_file_warning"],
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
             )
@@ -65,13 +66,14 @@ class ButtonBar(QWidget):
 
         
 class TreeFileView(QWidget):
-    def __init__(self, filters: list[str] = ["*.md"]):
+    def __init__(self, language, filters: list[str] = ["*.md"]):
         super().__init__()
         self.vlayout = QVBoxLayout(self)
-        self.buttons = ButtonBar(self)
+        self.buttons = ButtonBar(self, language)
 
         self.RootPath = ""
         self.filters = filters
+        self.language = language
 
         self.model = QFileSystemModel()
         self.model.setReadOnly(False)
@@ -93,10 +95,7 @@ class TreeFileView(QWidget):
         self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self.show_context_menu)
 
-        self.context_menu_options = {
-            "save": None,
-            "load": None
-        }
+        self.context_menu_options = {}
 
         self.vlayout.addWidget(self.buttons, 1)
         self.vlayout.addWidget(self.tree, 99)
@@ -110,7 +109,6 @@ class TreeFileView(QWidget):
         
         actions = []
 
-        menu.addSection("Options")
         for i in self.context_menu_options.keys():
             action = QAction(i)
             actions.append(action)
@@ -121,9 +119,8 @@ class TreeFileView(QWidget):
             if i:
                 action.triggered.connect(i)
 
-        menu.addSection("File")
         menu.addSeparator()
-        remove = QAction("remove")
+        remove = QAction(self.language["TreeFileView"]["remove"])
         menu.addAction(remove)
         remove.triggered.connect(self.buttons.delfile)
 

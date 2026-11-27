@@ -6,48 +6,49 @@ from .DataClasses import Profile
 __all__ = ["Configs"]
 
 class Configs(QDialog):
-    def __init__(self, MainWindow):
+    def __init__(self, MainWindow, language):
         super().__init__()
         self.VLayout = QVBoxLayout(self)
         self.ScrollArea = QScrollArea()
         self.mainWindow = MainWindow
+        self.language = language
 
         self.scrollcontainer = QWidget()
         self.ScrollArea.setWidget(self.scrollcontainer)
         self.ScrollArea.setWidgetResizable(True)
         self.ScrollArea.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)        
         vlayout = QVBoxLayout(self.scrollcontainer)
-        ProfileTitle = QLabel("Profile")
+        ProfileTitle = QLabel(self.language["Configs"]["ProfileTitle"])
         ProfileTitle.setMaximumHeight(100)
     
         vlayout.addWidget(ProfileTitle, 1)
         name_profile = QHBoxLayout()
-        self.name_label = QLabel("name ")
+        self.name_label = QLabel(self.language["Configs"]["ProfileName"])
         self.name_input = QLineEdit()
         self.name_input.setText(MainWindow.Profile.name)
         name_profile.addWidget(self.name_label)
         name_profile.addWidget(self.name_input)
 
         self.changeProfile_layout = QHBoxLayout()
-        self.InputProfile = QPushButton("trocar Perfil")
+        self.InputProfile = QPushButton(self.language["Configs"]["ChangeProfile"])
         self.InputProfile.pressed.connect(self.get_profile)
         self.changeProfile_layout.addWidget(self.InputProfile, 1)
 
         self.root_layout = QHBoxLayout()
-        label2 = QLabel("Pasta do Perfil: ")
+        Pathlabel = QLabel(self.language["Configs"]["ProfilePath"])
         self.rootPath = ""
-        self.Input2 = QPushButton(Path(MainWindow.Profile.root).name)
-        self.Input2.pressed.connect(self.get_root_dir)
-        self.root_layout.addWidget(label2, 1)
-        self.root_layout.addWidget(self.Input2, 1)
+        self.PathInput = QPushButton(Path(MainWindow.Profile.root).name)
+        self.PathInput.pressed.connect(self.get_root_dir)
+        self.root_layout.addWidget(Pathlabel, 1)
+        self.root_layout.addWidget(self.PathInput, 1)
 
         self.style_layout = QHBoxLayout()
-        label3 = QLabel("Tema: ")
+        Themelabel = QLabel(self.language["Configs"]["Theme"])
         self.stylePath = ""
-        self.Input3 = QPushButton(Path(MainWindow.Profile.style).name if MainWindow.Profile.style else "Padrão.")
-        self.Input3.pressed.connect(self.get_style_file)
-        self.style_layout.addWidget(label3, 1)
-        self.style_layout.addWidget(self.Input3, 1)
+        self.ThemeInput = QPushButton(Path(MainWindow.Profile.style).name if MainWindow.Profile.style else self.language["default"])
+        self.ThemeInput.pressed.connect(self.get_style_file)
+        self.style_layout.addWidget(Themelabel, 1)
+        self.style_layout.addWidget(self.ThemeInput, 1)
 
 
         vlayout.addLayout(name_profile, 2)
@@ -60,7 +61,7 @@ class Configs(QDialog):
         self.buttons = QHBoxLayout()
         ok = QPushButton("ok")
         ok.pressed.connect(self.ok)
-        cancel = QPushButton("cancel")
+        cancel = QPushButton(self.language["cancel"])
         cancel.pressed.connect(lambda: self.done(0))
 
         self.buttons.addWidget(ok)
@@ -70,30 +71,30 @@ class Configs(QDialog):
     def get_root_dir(self):
         path = QFileDialog.getExistingDirectory(
                             self,
-                            "Selecione uma pasta",
+                            self.language["select_path"],
                             ""
                         )
                 
         if path:
             self.mainWindow.Profile.root = path
-            self.Input2.setText(Path(path).name)
+            self.PathInput.setText(Path(path).name)
 
     def get_style_file(self):
             path, _ = QFileDialog.getOpenFileName(
                                 self,
-                                "Selecione um arquivo de estilo",
+                                self.language["choose_style_file"],
                                 "",
                                 "*.css"
                             )
                     
             if path:
                 self.mainWindow.Profile.style = path
-                self.Input3.setText(Path(path).name)
+                self.ThemeInput.setText(Path(path).name)
 
     def get_profile(self):
                 path, _ = QFileDialog.getOpenFileName(
                                     self,
-                                    "Selecione um profile.json",
+                                    self.language["select_profile"],
                                     "",
                                     "profile.json"
                                 )

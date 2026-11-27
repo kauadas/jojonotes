@@ -1,6 +1,6 @@
 {
-    "Cancel": "Cancelar",
-    "Select_path": "selecione uma pasta",
+    "cancel": "Cancelar",
+    "select_path": "selecione uma pasta",
     "choose_style_file": "selecione um arquivo de estilo",
     "select_profile": "Selecione um profile.json",
     "default": "Padrão",
@@ -21,6 +21,7 @@
         "ProfileTitle": "Perfil",
         "ProfileName": "Nome",
         "ChangeProfile": "Trocar Perfil",
+        "ProfilePath": "Pasta do Perfil",
         "Theme": "Tema"   
         
     },
@@ -31,7 +32,7 @@
 
     "MDEditor": {
         "Preview": "Preview",
-        "Edit": "Editor",
+        "Editor": "Editor",
         "link_file": "Conectar",
         "Text_here": "texto aqui"
     }

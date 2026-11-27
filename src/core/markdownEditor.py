@@ -84,7 +84,7 @@ class customTextEdit(QPlainTextEdit):
             block_number += 1
 
 class ToolBar(QToolBar):
-    def __init__(self, textEditor):
+    def __init__(self, textEditor, language):
         super().__init__()
         self.textEditor = textEditor
         self.setObjectName("MDToolbar")
@@ -97,7 +97,7 @@ class ToolBar(QToolBar):
         self.addAction(add_list)
 
         add_strong = QAction("BOLD", textEditor)
-        add_strong.triggered.connect(lambda: self.put_text("**text here**"))
+        add_strong.triggered.connect(lambda: self.put_text(f"**{language['MDEditor']['Text_here']}**"))
         self.addAction(add_strong)
 
     def put_text(self, text):
@@ -107,7 +107,7 @@ class ToolBar(QToolBar):
 
 class MarkdownEditor(QWidget):
     Saved = Signal()
-    def __init__(self):
+    def __init__(self, language):
         super().__init__()
         self.hlayout = QHBoxLayout(self)
         self.vlayout = QVBoxLayout()
@@ -116,11 +116,11 @@ class MarkdownEditor(QWidget):
         self.styleMD = ""
         self.lastEditorContent = ""
         
-        self.tree_ = TreeFileView()
+        self.tree_ = TreeFileView(language)
         self.tree_.context_menu_options = {
-            "load": lambda: self.load(self.tree_.getFile()),
-            "save": self.save,
-            "link file": self.link_file
+            f"{language["load"]}": lambda: self.load(self.tree_.getFile()),
+            f"{language["save"]}": self.save,
+            f"{language["MDEditor"]["link_file"]}": self.link_file
         }
 
         self.tree_.setPath("./")
@@ -141,10 +141,10 @@ class MarkdownEditor(QWidget):
         self.preview.bridge.check.connect(self.on_checklist_changed)
         self.update_markdown()
 
-        self.tabs.addTab(self.preview, "preview")
-        self.tabs.addTab(self.texteditor, "edit")
+        self.tabs.addTab(self.preview, language["MDEditor"]["Preview"])
+        self.tabs.addTab(self.texteditor, language["MDEditor"]["Editor"])
 
-        self.toolbar =ToolBar(self.texteditor)
+        self.toolbar =ToolBar(self.texteditor, language)
         self.vlayout.addWidget(self.toolbar, 1)
         
         self.vlayout.addWidget(self.tabs, 98)
