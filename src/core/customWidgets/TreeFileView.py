@@ -66,19 +66,19 @@ class ButtonBar(QWidget):
 
         
 class TreeFileView(QWidget):
-    def __init__(self, language, filters: list[str] = ["*.md"]):
+    def __init__(self, language, filters = None):
         super().__init__()
         self.vlayout = QVBoxLayout(self)
         self.buttons = ButtonBar(self, language)
 
         self.RootPath = ""
-        self.filters = filters
+        self.filters = filters if filters is not None else ["*.md"]
         self.language = language
 
         self.model = QFileSystemModel()
         self.model.setReadOnly(False)
-        self.model.setRootPath("~/")
-        self.model.setNameFilters(filters)
+        self.model.setRootPath(str(Path.home()))
+        self.model.setNameFilters(self.filters)
         self.model.setNameFilterDisables(False)
         self.tree = QTreeView()
         self.tree.setDragEnabled(True)
@@ -106,18 +106,16 @@ class TreeFileView(QWidget):
             return
 
         menu = QMenu(self)
-        
         actions = []
 
-        for i in self.context_menu_options.keys():
-            action = QAction(i)
+        for name, callback in self.context_menu_options.items():
+            action = QAction(name)
+            if callback:
+                action.triggered.connect(callback)
             actions.append(action)
             menu.addAction(action)
             menu.addSeparator()
-
-        for i, action in zip(self.context_menu_options.values(), actions):
-            if i:
-                action.triggered.connect(i)
+                
 
         menu.addSeparator()
         remove = QAction(self.language["TreeFileView"]["remove"])
@@ -131,7 +129,6 @@ class TreeFileView(QWidget):
         self.tree.setRootIndex(self.model.index(path))
         self.tree.setCurrentIndex(self.model.index(path))
         widget = self.tree.currentIndex().data()
-        print("f", widget)
 
     def getPath(self):
         path = self.model.filePath(self.tree.currentIndex())

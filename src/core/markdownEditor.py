@@ -3,7 +3,9 @@ from PySide6.QtWidgets import (QPlainTextEdit, QHBoxLayout,
                                QLabel, QToolBar)
 
 from PySide6.QtCore import QSize, QRect, Qt, QUrl, Signal
-from PySide6.QtGui import QColor, QPainter, QShortcut, QKeySequence, QAction
+from PySide6.QtGui import (QColor, QPainter, QShortcut
+                           , QKeySequence, QAction, QTextCursor)
+
 from .customWidgets.ConverterMd import converter
 from .customWidgets.TreeFileView import TreeFileView
 from .customWidgets.CustomPreview import MarkdownPreview
@@ -28,7 +30,7 @@ class customTextEdit(QPlainTextEdit):
     def __init__(self):
         super().__init__()
         self.line_number_area = LineNumberArea(self)
-        self.blockCountChanged.connect(self.line_number_area_width)
+        self.blockCountChanged.connect(self.update_linear_number_area_width)
         self.updateRequest.connect(self.update_linear_number_area)
         self.update_linear_number_area_width(0)
 
@@ -36,7 +38,7 @@ class customTextEdit(QPlainTextEdit):
         digits = 1
         max_blocks = max(1, self.blockCount())
         while max_blocks >= 10:
-            max_blocks /= 10
+            max_blocks //= 10
             digits += 1
 
         space = 3 + self.fontMetrics().horizontalAdvance("9") * digits
@@ -136,6 +138,9 @@ class MarkdownEditor(QWidget):
         self.texteditor = customTextEdit()
         self.texteditor.textChanged.connect(self.update_markdown)
         self.texteditor.textChanged.connect(self.file_edited)
+        self.texteditor.document().modificationChanged.connect(
+        self.file_edited)
+
         self.preview = MarkdownPreview()
         self.preview.bridge.redirected.connect(self.on_redirect)
         self.preview.bridge.check.connect(self.on_checklist_changed)
@@ -166,11 +171,11 @@ class MarkdownEditor(QWidget):
         self.preview.setHtml(convert)
 
     def file_edited(self):
-        saved = self.texteditor.toPlainText() == self.lastEditorContent
-        if self.actualPath and not saved:
+        modified = self.texteditor.document().isModified()
+        if self.actualPath and modified:
             self.pathLabel.setText("*"+self.actualPath.replace(str(self.RootPath), ""))
 
-        elif saved:
+        elif not modified:
             self.pathLabel.setText(self.actualPath.replace(str(self.RootPath), ""))
 
     def select_path(self, path):
@@ -184,25 +189,26 @@ class MarkdownEditor(QWidget):
                 data = f.read()
                 f.close()
             self.texteditor.setPlainText(data)
-            self.lastEditorContent = self.texteditor.toPlainText()
+            self.texteditor.document().setModified(False)
             self.select_path(path)
+
         elif not path:
             self.actualPath = ""
             self.texteditor.setPlainText("")
-            self.lastEditorContent = self.texteditor.toPlainText()
+            self.texteditor.document().setModified(False)
 
 
             
     def save(self, path: str):
-        path = self.actualPath or path
+        path = path or self.actualPath
         if path:
             self.actualPath = path
             self.select_path(path)
             with open(path, "w", encoding="utf-8") as f:
                 f.write(self.texteditor.toPlainText())
                 f.close()
-            self.lastEditorContent = self.texteditor.toPlainText()
 
+            self.texteditor.document().setModified(False)
             self.pathLabel.setText(self.actualPath.replace(str(self.RootPath), ""))
             self.Saved.emit()
             
@@ -217,22 +223,25 @@ class MarkdownEditor(QWidget):
     def on_checklist_changed(self,id, state):
         
         line = int(id.replace("CB", ""))
-        text = self.texteditor.toPlainText().splitlines()
-        actual = text[line]
+        block = self.texteditor.document().findBlockByNumber(line)
+        if not block.isValid():
+            return
+
+        cursor = QTextCursor(block)
+        cursor.select(QTextCursor.SelectionType.LineUnderCursor)
+
+        text = cursor.selectedText()
         if state:
-            text[line] = actual.replace("[ ]", "[X]")
-
+            text = text.replace("[ ]", "[X]")
         else:
-            symbol = "[X]" if "[X]" in actual else "[x]"
-            text[line] = actual.replace(symbol, "[ ]")
+            text = text.replace("[X]", "[ ]").replace("[x]", "[ ]")
+        cursor.insertText(text)
+       
 
-        self.texteditor.setPlainText("\n".join(text))
+    def on_redirect(self, url):
+        url = QUrl(url)
 
-    def on_redirect(self, _):
-        url = QUrl(_).toString()
-        if url.endswith(".md"):
-            path = url.replace("file://", "")
-            self.load(path)
-
+        if url.isLocalFile() and url.toLocalFile().endswith(".md"):
+            self.load(url.toLocalFile())
 
         
