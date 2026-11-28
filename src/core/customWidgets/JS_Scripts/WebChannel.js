@@ -9,7 +9,7 @@ new QWebChannel(qt.webChannelTransport, function(channel) {
         console.log(el.outerHTML)
 
         if (el.matches('input[type="checkbox"]')) {
-            backend.on_marked(id, el.checked);
+            backend.onMarked(id, el.checked);
         }
     });
 
@@ -18,6 +18,6 @@ new QWebChannel(qt.webChannelTransport, function(channel) {
         if (!link) return;
 
         event.preventDefault();
-        backend.on_redirect(link.href)
+        backend.onRedirect(link.href)
     })
 });

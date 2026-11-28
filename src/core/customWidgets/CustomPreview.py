@@ -51,12 +51,12 @@ class Bridge(QObject):
     redirected = Signal(str)
 
     @Slot(str, bool)
-    def on_marked(self, id: str,check: bool):
+    def onMarked(self, id: str,check: bool):
         print("Checkbox:",check, "id", id)
         self.check.emit(id,check)
 
     @Slot(str)
-    def on_redirect(self, url: str):
+    def onRedirect(self, url: str):
         self.redirected.emit(url)
 
 class MarkdownPreview(QWebEngineView):
