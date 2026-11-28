@@ -10,8 +10,8 @@ def is_inside(p1, p2, x0, y0, x1, y1):
 
 class CanvasToolBar(QToolBar):
     def __init__(self, canvas):
-        
         super().__init__(canvas)
+        
         self.canvas = canvas
         self.set_color = QAction("set pen color", self)
         self.icon = QPixmap(100,100)

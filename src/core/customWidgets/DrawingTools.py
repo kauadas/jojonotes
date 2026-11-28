@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
-from PySide6.QtCore import QPoint, Qt, QRect
+from PySide6.QtCore import QPoint
 from PySide6.QtGui import QColor
 
 @dataclass

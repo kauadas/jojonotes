@@ -12,10 +12,10 @@ class MainWindowToolBar(QToolBar):
         super().__init__()
         self.mw = mainwindow
         Configs_ = QAction("Configs", mainwindow)
-        Configs_.triggered.connect(self.showconfigs)
+        Configs_.triggered.connect(self.showConfigs)
         self.addAction(Configs_)
 
-    def showconfigs(self):
+    def showConfigs(self):
         print('l')
         configs = Configs(self.mw, self.mw.language)
         configs.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
@@ -55,7 +55,7 @@ class MainWindow(QMainWindow):
             self.mdeditor.set_root_path(self.Profile.root)
             self.mdeditor.styleMD = self.App.styleSheet()
 
-            self.mdeditor.update_markdown()
+            self.mdeditor.updateMarkdown()
 
             self.mdeditor.load(self.Profile.last_file or "")
 

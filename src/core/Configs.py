@@ -1,4 +1,5 @@
-from PySide6.QtWidgets import (QWidget, QDialog, QLabel, QVBoxLayout, QScrollArea, QHBoxLayout, QFileDialog, QLineEdit, QPushButton)
+from PySide6.QtWidgets import (QWidget, QDialog, QLabel, QVBoxLayout, QScrollArea,
+                                QHBoxLayout, QFileDialog, QLineEdit, QPushButton)
 from PySide6.QtCore import Qt
 from pathlib import Path
 from .DataClasses import Profile
@@ -50,7 +51,6 @@ class Configs(QDialog):
         self.style_layout.addWidget(Themelabel, 1)
         self.style_layout.addWidget(self.ThemeInput, 1)
 
-
         vlayout.addLayout(name_profile, 2)
         vlayout.addLayout(self.changeProfile_layout)
         vlayout.addLayout(self.root_layout, 2)
@@ -70,10 +70,10 @@ class Configs(QDialog):
         self.VLayout.addLayout(self.buttons)
     def get_root_dir(self):
         path = QFileDialog.getExistingDirectory(
-                            self,
-                            self.language["select_path"],
-                            ""
-                        )
+                    self,
+                    self.language["select_path"],
+                    ""
+                )
                 
         if path:
             self.mainWindow.Profile.root = path
@@ -81,11 +81,11 @@ class Configs(QDialog):
 
     def get_style_file(self):
             path, _ = QFileDialog.getOpenFileName(
-                                self,
-                                self.language["choose_style_file"],
-                                "",
-                                "*.css"
-                            )
+                        self,
+                        self.language["choose_style_file"],
+                        "",
+                        "*.css"
+                    )
                     
             if path:
                 self.mainWindow.Profile.style = path
@@ -93,14 +93,13 @@ class Configs(QDialog):
 
     def get_profile(self):
                 path, _ = QFileDialog.getOpenFileName(
-                                    self,
-                                    self.language["select_profile"],
-                                    "",
-                                    "profile.json"
-                                )
+                    self,
+                    self.language["select_profile"],
+                    "",
+                    "profile.json"
+                )
                         
                 if path:
-
                     print(path)
                     profile = Profile.load(path)
                     self.mainWindow.updateProfile(profile)
@@ -109,4 +108,3 @@ class Configs(QDialog):
     def ok(self):
          self.mainWindow.updateProfile()
          self.done(1)
-         

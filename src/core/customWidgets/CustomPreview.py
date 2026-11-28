@@ -1,5 +1,5 @@
 from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWebEngineCore import QWebEngineSettings, QWebEngineScript, QWebEnginePage
+from PySide6.QtWebEngineCore import QWebEngineSettings, QWebEngineScript
 from PySide6.QtCore import QObject
 from PySide6.QtWebChannel import QWebChannel
 
@@ -46,13 +46,9 @@ def get_js():
 
     return script
 
-
-from PySide6.QtCore import QObject, Signal, Slot
-
 class Bridge(QObject):
     check = Signal(str, bool)
     redirected = Signal(str)
-
 
     @Slot(str, bool)
     def on_marked(self, id: str,check: bool):
@@ -71,7 +67,6 @@ class MarkdownPreview(QWebEngineView):
         self.channel.registerObject("bridge", self.bridge)
         self.page().setWebChannel(self.channel)
         
-
         script = get_webchannel_js()
         self.page().scripts().insert(script)
         script2 = get_js()
@@ -83,8 +78,3 @@ class MarkdownPreview(QWebEngineView):
                     "typeof QWebChannel",
                     lambda result: self.reload() if result == "undefined" else None
                 ))
-        
-        
-
-
-

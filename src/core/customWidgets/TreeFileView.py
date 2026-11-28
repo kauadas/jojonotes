@@ -1,10 +1,9 @@
-from PySide6.QtGui import QAction, QDropEvent
-from PySide6.QtCore import Qt, QPoint, Signal
+from PySide6.QtGui import QAction
+from PySide6.QtCore import Qt, QPoint
 from PySide6.QtWidgets import (QTreeView, QHBoxLayout, QVBoxLayout, QWidget,
                                 QFileSystemModel, QPushButton, QInputDialog, QMenu,
                                   QAbstractItemView, QMessageBox)
 from pathlib import Path
-import os
 
 __all__ = ["TreeFileView"]
 

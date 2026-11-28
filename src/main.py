@@ -21,7 +21,7 @@ if __name__ == "__main__":
         if ls.file:
             with open(ls.file, encoding="utf-8") as f:
                 language = json.load(f)
-                
+
         pc = ProfileCreator(language)
         pc.language_path = ls.file
         done = pc.exec()
@@ -32,7 +32,7 @@ if __name__ == "__main__":
     else:
         profile = Profile.load(LAST_STATE)
         with open(profile.language, encoding="utf-8") as f:
-                        language = json.load(f)
+            language = json.load(f)
 
     window = MainWindow(app, language)
     window.updateProfile(profile)

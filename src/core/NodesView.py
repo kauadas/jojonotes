@@ -129,19 +129,17 @@ class NodeCanvas(QGraphicsView):
         self.nodes_pos = {}
         self.timer = QTimer(self)
         self.timer.setInterval(25)
-        self.timer.timeout.connect(self.update_simulation)
+        self.timer.timeout.connect(self.updateSimulation)
         self.timer.start()
         
 
-    def update_simulation(self):
+    def updateSimulation(self):
          if self.nodes:
-            
             moving = self.magnetic.updateForces(self.nodes)
-            #print(moving)
             if not moving:
                 self.timer.stop()
 
-    def add_connection(self, node0, node1):
+    def addConnection(self, node0, node1):
         if node0 in node1.paths or node1 in node0.paths:
             return
         
@@ -184,7 +182,7 @@ class NodeCanvas(QGraphicsView):
         for n, f in nodes_json.items():
             for n2 in f:
                 if n2 in self.nodes:
-                    self.add_connection(self.nodes[n], self.nodes[n2])
+                    self.addConnection(self.nodes[n], self.nodes[n2])
 
     def reload(self):
         if self.path:

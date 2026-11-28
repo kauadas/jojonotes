@@ -91,18 +91,18 @@ class ToolBar(QToolBar):
         self.textEditor = textEditor
         self.setObjectName("MDToolbar")
         add_header = QAction("#", textEditor)
-        add_header.triggered.connect(lambda: self.put_text("# "))
+        add_header.triggered.connect(lambda: self.putText("# "))
         self.addAction(add_header)
 
         add_list = QAction("-", textEditor)
-        add_list.triggered.connect(lambda: self.put_text("- "))
+        add_list.triggered.connect(lambda: self.putText("- "))
         self.addAction(add_list)
 
         add_strong = QAction("BOLD", textEditor)
-        add_strong.triggered.connect(lambda: self.put_text(f"**{language['MDEditor']['Text_here']}**"))
+        add_strong.triggered.connect(lambda: self.putText(f"**{language['MDEditor']['Text_here']}**"))
         self.addAction(add_strong)
 
-    def put_text(self, text):
+    def putText(self, text):
         self.textEditor.insertPlainText(text)
         self.textEditor.setFocus()
 
@@ -122,7 +122,7 @@ class MarkdownEditor(QWidget):
         self.tree_.context_menu_options = {
             f"{language["load"]}": lambda: self.load(self.tree_.getFile()),
             f"{language["save"]}": self.save,
-            f"{language["MDEditor"]["link_file"]}": self.link_file
+            f"{language["MDEditor"]["link_file"]}": self.linkFile
         }
 
         self.tree_.setPath("./")
@@ -136,15 +136,15 @@ class MarkdownEditor(QWidget):
         self.vlayout.addWidget(self.pathLabel, 1)
         
         self.texteditor = customTextEdit()
-        self.texteditor.textChanged.connect(self.update_markdown)
-        self.texteditor.textChanged.connect(self.file_edited)
+        self.texteditor.textChanged.connect(self.updateMarkdown)
+        self.texteditor.textChanged.connect(self.fileEdited)
         self.texteditor.document().modificationChanged.connect(
-        self.file_edited)
+        self.fileEdited)
 
         self.preview = MarkdownPreview()
-        self.preview.bridge.redirected.connect(self.on_redirect)
-        self.preview.bridge.check.connect(self.on_checklist_changed)
-        self.update_markdown()
+        self.preview.bridge.redirected.connect(self.onRedirect)
+        self.preview.bridge.check.connect(self.onChecklistChanged)
+        self.updateMarkdown()
 
         self.tabs.addTab(self.preview, language["MDEditor"]["Preview"])
         self.tabs.addTab(self.texteditor, language["MDEditor"]["Editor"])
@@ -164,13 +164,13 @@ class MarkdownEditor(QWidget):
         self.tree_.model.setRootPath(path)
         self.tree_.RootPath = path
 
-    def update_markdown(self):
+    def updateMarkdown(self):
         plain_text = self.texteditor.toPlainText()
         convert = converter(plain_text, self.styleMD)
         
         self.preview.setHtml(convert)
 
-    def file_edited(self):
+    def fileEdited(self):
         modified = self.texteditor.document().isModified()
         if self.actualPath and modified:
             self.pathLabel.setText("*"+self.actualPath.replace(str(self.RootPath), ""))
@@ -213,14 +213,14 @@ class MarkdownEditor(QWidget):
             self.Saved.emit()
             
 
-    def link_file(self):
+    def linkFile(self):
         path = self.tree_.getFile()
         if path:
             name = Path(path).name.split(".")[0]
             self.texteditor.textCursor().insertText(f"[{name}](file://{path})")
             self.texteditor.setFocus()
 
-    def on_checklist_changed(self,id, state):
+    def onChecklistChanged(self,id, state):
         
         line = int(id.replace("CB", ""))
         block = self.texteditor.document().findBlockByNumber(line)
@@ -238,7 +238,7 @@ class MarkdownEditor(QWidget):
         cursor.insertText(text)
        
 
-    def on_redirect(self, url):
+    def onRedirect(self, url):
         url = QUrl(url)
 
         if url.isLocalFile() and url.toLocalFile().endswith(".md"):

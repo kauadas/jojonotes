@@ -11,7 +11,6 @@ def setCheckList(text: str):
     i = 0
     for line in text.splitlines():
         checklist = re.match(checklist_pattern, line)
-
         if checklist:
             completed = " checked" if checklist.group(1).lower() == "x" else ""
             new_text += f'''<div class="checklist">
@@ -19,7 +18,6 @@ def setCheckList(text: str):
             <label>{checklist.group(2)}</label>
             </div>'''
             
-
         else:
             new_text += line + "\n"
 
@@ -28,7 +26,6 @@ def setCheckList(text: str):
     return new_text
 
 def latexConverter(text: str):
-
     latexs = re.findall(latex_pattern, text)
     for latex in latexs:
         try:

@@ -38,7 +38,7 @@ class ProfileCreator(QDialog):
         rootLabel = QLabel(language["Configs"]["ChangeProfile"])
         self.rootPath = ""
         self.rootInput = QPushButton(language["select_path"])
-        self.rootInput.pressed.connect(self.get_root_dir)
+        self.rootInput.pressed.connect(self.getRootDir)
         self.root_layout.addWidget(rootLabel, 1)
         self.root_layout.addWidget(self.rootInput, 1)
 
@@ -46,7 +46,7 @@ class ProfileCreator(QDialog):
         StyleLabel = QLabel(language["Configs"]["Theme"])
         self.stylePath = ""
         self.styleInput = QPushButton(language["default"])
-        self.styleInput.pressed.connect(self.get_style_file)
+        self.styleInput.pressed.connect(self.getStyleFile)
         self.style_layout.addWidget(StyleLabel, 1)
         self.style_layout.addWidget(self.styleInput, 1)
 
@@ -74,7 +74,7 @@ class ProfileCreator(QDialog):
         self.profile = Profile(name,self.stylePath, self.rootPath, self.language_path, None)
         self.done(1)
 
-    def get_root_dir(self):
+    def getRootDir(self):
         path = QFileDialog.getExistingDirectory(
                     self,
                     self.language["select_path"],
@@ -85,7 +85,7 @@ class ProfileCreator(QDialog):
             self.rootPath = path
             self.rootInput.setText(Path(path).name)
 
-    def get_style_file(self):
+    def getStyleFile(self):
         path, _ = QFileDialog.getOpenFileName(
                             self,
                             self.language["choose_style_file"],
