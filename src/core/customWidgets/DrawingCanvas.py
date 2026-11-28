@@ -3,6 +3,7 @@ from PySide6.QtGui import (QMouseEvent, QPaintEvent,
                            QPainter, QColor, QPixmap,
                            QPen, QAction)
 from PySide6.QtCore import QPoint, Qt, QRect
+from DrawingTools import Pen, Erase, RectTool
 
 def is_inside(p1, p2, x0, y0, x1, y1):
     rect = QRect(x0, y0, x1-x0, y1-y0)
@@ -27,6 +28,10 @@ class CanvasToolBar(QToolBar):
         self.erase = QAction("erase", self)
         self.erase.triggered.connect(lambda : self.canvas.setTool("erase"))
         self.addAction(self.erase)
+
+        self.rect_ = QAction("rect", self)
+        self.rect_.triggered.connect(lambda : self.canvas.setTool("rect"))
+        self.addAction(self.rect_)
 
         self.save = QAction("Save", self)
         self.save.triggered.connect(self.canvas.save)
@@ -53,25 +58,30 @@ class DrawingCanvas(QWidget):
         super().__init__()
         self.objects = []
         self.last_point = QPoint()
+        self.tools = {"pen": Pen(self),
+                      "erase": Erase(self),
+                      "rect": RectTool(self)
+                      }
+        self.tool = self.tools["pen"]
 
-        self.tool = "pen"
         self.pen_color = QColor("#000000")
         self.pen_width = 5
         self.offset = QPoint()
         self.updateCursor()
 
     def setTool(self, tool):
-        self.tool = tool
+        if tool in self.tools:
+            self.tool = self.tools[tool]
         self.updateCursor()
 
     def updateCursor(self):
         self.cursor_ = QPixmap(self.pen_width, self.pen_width)
         with QPainter(self.cursor_) as painter:
-            if self.tool != "erase":
+            if self.tool != self.tools["erase"] :
                 painter.setBrush(self.pen_color)
             else:
                 painter.setPen(Qt.red)
-            painter.drawEllipse(QPoint(int(self.pen_width/2), int(self.pen_width / 2)), self.pen_width/2, self.pen_width/2)
+            painter.drawEllipse(QPoint(int(self.pen_width/2), int(self.pen_width / 2)), int(self.pen_width/2), int(self.pen_width/2))
 
 
         self.setCursor(self.cursor_)
@@ -85,36 +95,29 @@ class DrawingCanvas(QWidget):
         return super().paintEvent(event)
 
 
-    def paint(self, painter, offset=None, render_outside=False):
+    def paint(self, painter: QPainter, offset=None, render_outside=False):
         offset = offset or self.offset
         
         window_width, height = self.size().toTuple()
-        print(window_width, height)
-        for type, pos, color, width in self.objects:
-            if (not render_outside) and (not is_inside(pos[0]+offset, pos[1]+offset, 0, 0, window_width, height)): continue
-                
-            painter.setPen(QPen(color, width, Qt.PenStyle.SolidLine))
-            if type == "line":
-                painter.drawLine(pos[0]+offset, pos[1]+offset)
+        for obj in self.objects:
+            pen = QPen(obj.color, obj.width, Qt.PenStyle.SolidLine)
+            painter.setPen(pen)
+            obj.draw(painter, offset)
+        
         
     def mousePressEvent(self, event: QMouseEvent) -> None:
         self.last_point = event.position().toPoint()
+        if event.buttons() & Qt.MouseButton.LeftButton and self.tool:
+            self.tool.on_mouse_press(self.last_point - self.offset)
 
         return super().mousePressEvent(event)
-
-    def DrawWithPen(self, current_point):
-        self.objects.append(("line", [self.last_point-self.offset, current_point-self.offset], self.pen_color, self.pen_width))
-        self.last_point = current_point
-        self.update()
-
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         if event.buttons() & Qt.MouseButton.LeftButton:
             current_point = event.position().toPoint()
-            if self.tool == "pen":
-                self.DrawWithPen(current_point)
-            elif self.tool == "erase":
-                self.Erase(current_point)
+            if self.tool:
+                self.tool.on_mouse_move(current_point - self.offset)
+                self.update()
 
         elif event.buttons() & Qt.MouseButton.RightButton:
             current_point = event.position().toPoint()
@@ -125,22 +128,18 @@ class DrawingCanvas(QWidget):
 
         return super().mouseMoveEvent(event)
 
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        current_point = event.position().toPoint()
+        if event.buttons() & Qt.MouseButton.LeftButton and self.tool:
+            self.tool.on_mouse_release(current_point - self.offset)
+            
+        self.update()
+
+        return super().mouseReleaseEvent(event)
+
     def save(self, path):
         if not self.objects: return
-        min_x = min(min(self.objects, key=lambda x: min(x[1][0].x(), x[1][1].x()))[1], key= lambda x: x.x()).x()
-        max_x = max(max(self.objects, key=lambda x: max(x[1][0].x(), x[1][1].x()))[1], key= lambda x: x.x()).x()
-        width = max_x - min_x
-        min_y = min(min(self.objects, key=lambda x: min(x[1][0].y(), x[1][1].y()))[1], key= lambda x: x.y()).y()
-        max_y = max(max(self.objects, key=lambda x: max(x[1][0].y(), x[1][1].y()))[1], key= lambda x: x.y()).y()
-        height = max_y - min_y
-        offset = QPoint(-min_x + .1*width, -min_y + .1*height)
-
-        pixmap = QPixmap(width + .2*width, height + .2*height)
-        with QPainter(pixmap) as painter:
-            painter.fillRect(pixmap.rect(), QColor("#FFFFFF"))
-            self.paint(painter, offset, True)
-
-        pixmap.save(path, "PNG")
+        
             
 if __name__ == "__main__":
     from PySide6.QtWidgets import QApplication, QVBoxLayout
