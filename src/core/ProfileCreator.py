@@ -69,6 +69,8 @@ class ProfileCreator(QDialog):
 
     def ok(self):
         name = self.nameInput.text()
+        if not (self.language_path and self.stylePath and self.rootPath and name): return self.done(0)
+        
         self.profile = Profile(name,self.stylePath, self.rootPath, self.language_path, None)
         self.done(1)
 
