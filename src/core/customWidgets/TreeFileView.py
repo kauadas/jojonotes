@@ -1,9 +1,11 @@
-from PySide6.QtGui import QAction
-from PySide6.QtCore import Qt, QPoint
+from PySide6.QtGui import QAction, QKeySequence, QGuiApplication, QShortcut
+from PySide6.QtCore import Qt, QPoint, QMimeData, QUrl, QDir
 from PySide6.QtWidgets import (QTreeView, QHBoxLayout, QVBoxLayout, QWidget,
                                 QFileSystemModel, QPushButton, QInputDialog, QMenu,
                                   QAbstractItemView, QMessageBox)
 from pathlib import Path
+import os
+import shutil
 
 __all__ = ["TreeFileView"]
 
@@ -63,7 +65,80 @@ class ButtonBar(QWidget):
             if reply == QMessageBox.StandardButton.Yes:
                 self.fileView.model.remove(self.fileView.tree.currentIndex())
 
+class ClipBoard:
+    def __init__(self, fileView):
+        self.fileView = fileView
+        copy_hotkey = QShortcut(QKeySequence.StandardKey.Copy, self.fileView)
+        copy_hotkey.activated.connect(self.copy_files)
+        paste_hotkey = QShortcut(QKeySequence.StandardKey.Paste, self.fileView)
+        paste_hotkey.activated.connect(self.paste_files)
         
+
+    def copy_files(self):
+        selection_model = self.fileView.tree.selectionModel()
+        if not selection_model: return
+
+        selected_rows = selection_model.selectedRows(0)
+        if not selected_rows: return
+
+        model = self.fileView.tree.model()
+        urls = []
+        for index in selected_rows:
+            file_path = model.filePath(index)
+            urls.append(QUrl.fromLocalFile(file_path))
+
+        mime_data = QMimeData()
+        mime_data.setUrls(urls)
+        QGuiApplication.clipboard().setMimeData(mime_data)
+
+    def paste_files(self):
+        mime_data = QGuiApplication.clipboard().mimeData()
+        if not mime_data or not mime_data.hasUrls: return
+        model = self.fileView.tree.model()
+        actual_path = self.fileView.getPath()
+        if os.path.exists(actual_path):
+            target_path = actual_path
+
+        else:
+            target_path = model.rootPath()
+
+        for url in mime_data.urls():
+            if not url.isLocalFile(): continue
+
+            src = url.toLocalFile()
+            if not os.path.exists:
+                continue
+
+            filename = os.path.basename(src)
+            dest = self._get_unique_path(target_path, filename)
+
+            try:
+                if os.path.isdir(src):
+                    shutil.copytree(src, dest)
+
+                else:
+                    shutil.copy2(src, dest)
+
+            except Exception as e:
+                QMessageBox.warning(self.fileView, "paste error", self.fileView.language["copy_paste_error"].format(filename=filename, e=e))
+
+
+
+    def _get_unique_path(self, directory, filename):
+        dest_path = os.path.join(directory, filename)
+        if not os.path.exists(dest_path):
+            return dest_path
+
+        name, ext = os.path.splitext(filename)
+        counter = 1
+        while os.path.exists(dest_path):
+            suffix = " - Copia" if counter == 1 else f" - Copia ({counter})"
+            dest_path = os.path.join(directory, f"{name}{suffix}{ext}")
+            counter += 1
+
+        return dest_path
+
+
 class TreeFileView(QWidget):
     def __init__(self, language, filters = None):
         super().__init__()
@@ -74,12 +149,16 @@ class TreeFileView(QWidget):
         self.filters = filters if filters is not None else ["*.md"]
         self.language = language
 
+        self.clipboard = ClipBoard(self)
+
         self.model = QFileSystemModel()
         self.model.setReadOnly(False)
         self.model.setRootPath(str(Path.home()))
         self.model.setNameFilters(self.filters)
         self.model.setNameFilterDisables(False)
         self.tree = QTreeView()
+        self.tree.setSelectionMode(QAbstractItemView.ExtendedSelection)
+
         self.tree.setDragEnabled(True)
         self.tree.setAcceptDrops(True)
         self.tree.setDropIndicatorShown(True)
@@ -106,6 +185,10 @@ class TreeFileView(QWidget):
 
         menu = QMenu(self)
         actions = []
+
+        rename = QAction(self.language["TreeFileView"]["rename_title"])
+        menu.addAction(rename)
+        rename.triggered.connect(self.rename)
 
         for name, callback in self.context_menu_options.items():
             action = QAction(name)
@@ -142,3 +225,11 @@ class TreeFileView(QWidget):
             return None
         
         return path
+
+    def rename(self):
+        path = self.model.filePath(self.tree.currentIndex())
+        parent = os.path.dirname(path)
+        to, _ = QInputDialog.getText(self, self.language["TreeFileView"]["rename_title"], self.language["TreeFileView"]["rename_text"])
+
+        if to:
+            shutil.move(path, str(Path(parent)/to))
