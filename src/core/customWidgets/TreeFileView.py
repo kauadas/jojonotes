@@ -36,7 +36,7 @@ class ButtonBar(QWidget):
         print(path)
         filename, ok = QInputDialog.getText(None, "file name", self.language["TreeFileView"]["file_name"])
         if ok and path:
-            extension = "*."+filename.split(".")[-1]
+            extension = "*"+os.path.splitext(filename)[1]
             if extension in self.fileView.filters:
                 f = open(path+filename, "x")
                 f.close()
@@ -232,4 +232,9 @@ class TreeFileView(QWidget):
         to, _ = QInputDialog.getText(self, self.language["TreeFileView"]["rename_title"], self.language["TreeFileView"]["rename_text"])
 
         if to:
+            if os.path.isfile(path):
+                name, ext = os.path.splitext(path)
+                new_name, new_ext = os.path.split(to)
+                if not new_name:
+                    to += ext
             shutil.move(path, str(Path(parent)/to))

@@ -115,7 +115,7 @@ class DocumentFile:
     def __init__(self, MDEditor):
         self.MDEditor = MDEditor
 
-    def save(self, path: str):
+    def save(self, path):
         path = path or self.MDEditor.actualPath
         if path:
             self.MDEditor.actualPath = path
@@ -155,7 +155,7 @@ class MarkdownEditor(QWidget):
         self.document = DocumentFile(self)
         self.fileSystemView.context_menu_options = {
             f"{language["load"]}": lambda: self.document.load(self.fileSystemView.getFile()),
-            f"{language["save"]}": self.document.save,
+            f"{language["save"]}": lambda: self.document.save(self.fileSystemView.getFile()),
             f"{language["MDEditor"]["link_file"]}": self.linkFile
         }
 
