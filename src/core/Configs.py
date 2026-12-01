@@ -2,7 +2,7 @@ from PySide6.QtWidgets import (QWidget, QDialog, QLabel, QVBoxLayout, QScrollAre
                                 QHBoxLayout, QFileDialog, QLineEdit, QPushButton)
 from PySide6.QtCore import Qt
 from pathlib import Path
-from .DataClasses import Profile
+from .utils.DataClasses import Profile
 
 __all__ = ["Configs"]
 

@@ -57,6 +57,6 @@ class MainWindow(QMainWindow):
 
             self.mdeditor.updateMarkdown()
 
-            self.mdeditor.load(self.Profile.last_file or "")
+            self.mdeditor.document.load(self.Profile.last_file or "")
 
             self.nodeCanvas.loadPath(self.Profile.root)

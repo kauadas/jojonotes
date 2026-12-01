@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import QApplication
 from core.MainWindow import MainWindow
 from core.ProfileCreator import ProfileCreator, LanguageSelect
-from core.DataClasses import Profile
+from core.utils.DataClasses import Profile
 import sys
 import os
 import json

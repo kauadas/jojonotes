@@ -10,8 +10,12 @@ from .customWidgets.ConverterMd import converter
 from .customWidgets.TreeFileView import TreeFileView
 from .customWidgets.CustomPreview import MarkdownPreview
 
+from .utils.FileSystem import *
+
 from pathlib import Path
 import os
+
+
 
 __all__ = ["MarkdownEditor"]
 
@@ -107,6 +111,35 @@ class ToolBar(QToolBar):
         self.textEditor.setFocus()
 
 
+class DocumentFile:
+    def __init__(self, MDEditor):
+        self.MDEditor = MDEditor
+
+    def save(self, path: str):
+        path = path or self.MDEditor.actualPath
+        if path:
+            self.MDEditor.actualPath = path
+            self.MDEditor.selectPath(path)
+            save(path, self.MDEditor.texteditor.toPlainText())
+
+            self.MDEditor.texteditor.document().setModified(False)
+            self.MDEditor.pathLabel.setText(self.MDEditor.actualPath.replace(str(self.MDEditor.RootPath), ""))
+            self.MDEditor.Saved.emit()
+
+    def load(self, path):
+        if path and os.path.isfile(path):
+            self.MDEditor.actualPath = path
+            data = load(path)
+            self.MDEditor.texteditor.setPlainText(data)
+            self.MDEditor.texteditor.document().setModified(False)
+            self.MDEditor.selectPath(path)
+
+        elif not path:
+            self.MDEditor.actualPath = ""
+            self.MDEditor.texteditor.setPlainText("")
+            self.MDEditor.texteditor.document().setModified(False)
+            
+
 class MarkdownEditor(QWidget):
     Saved = Signal()
     def __init__(self, language):
@@ -119,14 +152,15 @@ class MarkdownEditor(QWidget):
         self.lastEditorContent = ""
         
         self.tree_ = TreeFileView(language)
+        self.document = DocumentFile(self)
         self.tree_.context_menu_options = {
-            f"{language["load"]}": lambda: self.load(self.tree_.getFile()),
-            f"{language["save"]}": self.save,
+            f"{language["load"]}": lambda: self.document.load(self.tree_.getFile()),
+            f"{language["save"]}": self.document.save,
             f"{language["MDEditor"]["link_file"]}": self.linkFile
         }
 
         self.tree_.setPath("./")
-        self.tree_.tree.doubleClicked.connect(lambda: self.load(self.tree_.getFile()))
+        self.tree_.tree.doubleClicked.connect(lambda: self.document.load(self.tree_.getFile()))
         self.hlayout.addWidget(self.tree_, 10)
 
         self.tabs = QTabWidget()
@@ -156,7 +190,7 @@ class MarkdownEditor(QWidget):
         self.hlayout.addLayout(self.vlayout, 90)
 
         save_shortcut = QShortcut(QKeySequence.StandardKey.Save, self)
-        save_shortcut.activated.connect(lambda: self.save(self.actualPath))
+        save_shortcut.activated.connect(lambda: self.document.save(self.actualPath))
 
     def set_root_path(self, path: str):        
         self.RootPath = path
@@ -178,40 +212,9 @@ class MarkdownEditor(QWidget):
         elif not modified:
             self.pathLabel.setText(self.actualPath.replace(str(self.RootPath), ""))
 
-    def select_path(self, path):
+    def selectPath(self, path):
         self.pathLabel.setText(path.replace(str(self.RootPath), ""))
         self.tree_.tree.setCurrentIndex(self.tree_.model.index(path))
-
-    def load(self, path):
-        if path and os.path.isfile(path):
-            self.actualPath = path
-            with open(path, "r", encoding="utf-8") as f:
-                data = f.read()
-                f.close()
-            self.texteditor.setPlainText(data)
-            self.texteditor.document().setModified(False)
-            self.select_path(path)
-
-        elif not path:
-            self.actualPath = ""
-            self.texteditor.setPlainText("")
-            self.texteditor.document().setModified(False)
-
-
-            
-    def save(self, path: str):
-        path = path or self.actualPath
-        if path:
-            self.actualPath = path
-            self.select_path(path)
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(self.texteditor.toPlainText())
-                f.close()
-
-            self.texteditor.document().setModified(False)
-            self.pathLabel.setText(self.actualPath.replace(str(self.RootPath), ""))
-            self.Saved.emit()
-            
 
     def linkFile(self):
         path = self.tree_.getFile()
@@ -242,6 +245,6 @@ class MarkdownEditor(QWidget):
         url = QUrl(url)
 
         if url.isLocalFile() and url.toLocalFile().endswith(".md"):
-            self.load(url.toLocalFile())
+            self.document.load(url.toLocalFile())
 
         

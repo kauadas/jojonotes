@@ -2,7 +2,7 @@ from PySide6.QtWidgets import (QDialog, QFileDialog, QLineEdit, QLabel,
                                 QVBoxLayout, QHBoxLayout, QPushButton,
                                 QInputDialog)
 from pathlib import Path
-from .DataClasses import Profile
+from .utils.DataClasses import Profile
 import os
 
 __all__ = ["ProfileCreator"]
