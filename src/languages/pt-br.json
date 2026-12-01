@@ -6,6 +6,7 @@
     "default": "Padrão",
     "load": "Abrir",
     "save": "Salvar",
+    "copy_paste_error": "Falha ao copiar {filename}:\n{e}",
 
     "TreeFileView": {
     "button_unselect": "desmarcar tudo.",
@@ -15,12 +16,16 @@
     "dir_name": "nome da pasta",
     "del_file_warning": "Você tem certeza que deseja deletar este arquivo? \n",
     "options": "Opções",
-    "remove": "remover"},
+    "remove": "remover",
+    "rename_title": "Renomear",
+    "rename_text": "Escolha um novo nome: "
+},
 
     "Configs": {
         "ProfileTitle": "Perfil",
         "ProfileName": "Nome",
         "ChangeProfile": "Trocar Perfil",
+        "NewProfile": "Criar Novo Perfil",
         "ProfilePath": "Pasta do Perfil",
         "Theme": "Tema"   
         

@@ -48,6 +48,11 @@ li {
     border-radius: 5px;
 }
 
+table {
+    color: #f8f8f2;
+    background-color: #f8f8f2;
+}
+
 QMenu {
     border: 2px solid #bd93f9;
     border-radius: 5px;

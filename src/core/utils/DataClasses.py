@@ -24,6 +24,8 @@ class Profile:
         return cls(name, style, root,language, last_file)
 
     def save(self, file: str):
+        file = file or self.root+"/profile.json"
+        print(file)
         data = {
             "name": self.name,
             "style": self.style,

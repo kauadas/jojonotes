@@ -1,6 +1,6 @@
 import os
 import json
-
+from pathlib import Path
 __all__ = ["load", "load_json", "save", "save_json"]
 
 def load(path: str):
@@ -27,6 +27,7 @@ def save_json(path: str, data: dict):
           json.dump(data, f)
 
 
-def newFile(path: str):
+def newFile(path: str):    
     f = open(path, "x")
     f.close()
+

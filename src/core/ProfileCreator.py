@@ -1,6 +1,8 @@
 from PySide6.QtWidgets import (QDialog, QFileDialog, QLineEdit, QLabel,
                                 QVBoxLayout, QHBoxLayout, QPushButton,
                                 QInputDialog)
+from PySide6.QtCore import Qt
+
 from pathlib import Path
 from .utils.DataClasses import Profile
 import os
@@ -23,6 +25,8 @@ class ProfileCreator(QDialog):
     def __init__(self, language: dict):
         super().__init__()
         self.VLayout = QVBoxLayout(self)
+
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
 
         self.language = language
 
@@ -69,9 +73,11 @@ class ProfileCreator(QDialog):
 
     def ok(self):
         name = self.nameInput.text()
-        if not (self.language_path and self.stylePath and self.rootPath and name): return self.done(0)
+        print(self.language_path, self.stylePath, self.rootPath, name)
+        if not (self.language_path and self.rootPath and name): return self.done(0)
         
         self.profile = Profile(name,self.stylePath, self.rootPath, self.language_path, None)
+        self.profile.save("")
         self.done(1)
 
     def getRootDir(self):

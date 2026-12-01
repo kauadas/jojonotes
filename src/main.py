@@ -41,7 +41,10 @@ if __name__ == "__main__":
     app.exec()
     if window.mdeditor.actualPath:
         profile.last_file = window.mdeditor.actualPath
-    profile.save(LAST_STATE)
-    profile.save(profile.root+"/profile.json")
+
+    if window.Profile:
+        window.Profile.save(LAST_STATE)
+        window.Profile.save("")
+        
     window.nodeCanvas.save()
 

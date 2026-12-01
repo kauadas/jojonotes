@@ -3,6 +3,7 @@ from PySide6.QtWidgets import (QWidget, QDialog, QLabel, QVBoxLayout, QScrollAre
 from PySide6.QtCore import Qt
 from pathlib import Path
 from .utils.DataClasses import Profile
+from .ProfileCreator import ProfileCreator
 
 __all__ = ["Configs"]
 
@@ -34,6 +35,10 @@ class Configs(QDialog):
         self.InputProfile = QPushButton(self.language["Configs"]["ChangeProfile"])
         self.InputProfile.pressed.connect(self.get_profile)
         self.changeProfile_layout.addWidget(self.InputProfile, 1)
+
+        self.InputNewProfile = QPushButton(self.language["Configs"]["NewProfile"])
+        self.InputNewProfile.pressed.connect(self.new_profile)
+        self.changeProfile_layout.addWidget(self.InputNewProfile, 1)
 
         self.root_layout = QHBoxLayout()
         Pathlabel = QLabel(self.language["Configs"]["ProfilePath"])
@@ -104,6 +109,14 @@ class Configs(QDialog):
                     profile = Profile.load(path)
                     self.mainWindow.updateProfile(profile)
                     self.done(1)
+
+    def new_profile(self):
+         pc = ProfileCreator(self.language)
+         pc.language_path = self.mainWindow.Profile.language
+         done = pc.exec()
+         if pc.profile:
+            self.mainWindow.updateProfile(pc.profile)
+            self.done(1)
 
     def ok(self):
          self.mainWindow.updateProfile()
