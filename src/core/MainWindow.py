@@ -35,9 +35,9 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.tabs)
         self.mdeditor = MarkdownEditor(language)
         self.nodeCanvas = NodeCanvas()
-        self.mdeditor.tree_.model.rowsInserted.connect(self.nodeCanvas.reload)
-        self.mdeditor.tree_.model.rowsMoved.connect(self.nodeCanvas.reload)
-        self.mdeditor.tree_.model.rowsRemoved.connect(self.nodeCanvas.reload)
+        self.mdeditor.fileSystemView.model.rowsInserted.connect(self.nodeCanvas.reload)
+        self.mdeditor.fileSystemView.model.rowsMoved.connect(self.nodeCanvas.reload)
+        self.mdeditor.fileSystemView.model.rowsRemoved.connect(self.nodeCanvas.reload)
         self.mdeditor.Saved.connect(self.nodeCanvas.reload)
         
         self.tabs.addTab(self.mdeditor, "Markdown Editor")

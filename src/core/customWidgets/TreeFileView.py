@@ -10,7 +10,7 @@ __all__ = ["TreeFileView"]
 class ButtonBar(QWidget):
     def __init__(self, treefileview: TreeFileView, language):
         super().__init__()
-        self.tree_ = treefileview
+        self.fileView = treefileview
         self.language = language
         self.blayout = QHBoxLayout(self)
 
@@ -18,7 +18,7 @@ class ButtonBar(QWidget):
         add_file = QPushButton("+")
         mkdir = QPushButton(language["TreeFileView"]["mkdir"])
         delete = QPushButton("-")
-        button_unselect.clicked.connect(lambda: self.tree_.tree.setCurrentIndex(self.tree_.model.index(self.tree_.RootPath)))
+        button_unselect.clicked.connect(lambda: self.fileView.tree.setCurrentIndex(self.fileView.model.index(self.fileView.RootPath)))
         add_file.clicked.connect(self.newfile)
         mkdir.clicked.connect(self.newdir)
         delete.clicked.connect(self.delfile)
@@ -30,12 +30,12 @@ class ButtonBar(QWidget):
 
 
     def newfile(self, *args):
-        path = (self.tree_.getPath() or self.tree_.RootPath) + "/"
+        path = (self.fileView.getPath() or self.fileView.RootPath) + "/"
         print(path)
         filename, ok = QInputDialog.getText(None, "file name", self.language["TreeFileView"]["file_name"])
         if ok and path:
             extension = "*."+filename.split(".")[-1]
-            if extension in self.tree_.filters:
+            if extension in self.fileView.filters:
                 f = open(path+filename, "x")
                 f.close()
 
@@ -43,15 +43,15 @@ class ButtonBar(QWidget):
                 QMessageBox.warning(self, "aviso", self.language["TreeFileView"]["file_extension_warning"])
 
     def newdir(self, *args):
-        path = (self.tree_.getPath() or self.tree_.RootPath) + "/"
+        path = (self.fileView.getPath() or self.fileView.RootPath) + "/"
         dirname, ok = QInputDialog.getText(None, "dir name", self.language["TreeFileView"]["dir_name"])
         if ok and path:
-            index = self.tree_.model.index((self.tree_.getPath() or self.tree_.RootPath))
-            self.tree_.model.mkdir(index, dirname)
+            index = self.fileView.model.index((self.fileView.getPath() or self.fileView.RootPath))
+            self.fileView.model.mkdir(index, dirname)
 
     def delfile(self, *args):
-        file = self.tree_.getFile() or self.tree_.getPath()
-        if file and file != self.tree_.RootPath:
+        file = self.fileView.getFile() or self.fileView.getPath()
+        if file and file != self.fileView.RootPath:
             reply = QMessageBox.warning(
             self,
             "delete file",
@@ -61,7 +61,7 @@ class ButtonBar(QWidget):
             )
 
             if reply == QMessageBox.StandardButton.Yes:
-                self.tree_.model.remove(self.tree_.tree.currentIndex())
+                self.fileView.model.remove(self.fileView.tree.currentIndex())
 
         
 class TreeFileView(QWidget):
