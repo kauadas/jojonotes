@@ -151,17 +151,17 @@ class MarkdownEditor(QWidget):
         self.styleMD = ""
         self.lastEditorContent = ""
         
-        self.tree_ = TreeFileView(language)
+        self.fileSystemView = TreeFileView(language)
         self.document = DocumentFile(self)
-        self.tree_.context_menu_options = {
-            f"{language["load"]}": lambda: self.document.load(self.tree_.getFile()),
+        self.fileSystemView.context_menu_options = {
+            f"{language["load"]}": lambda: self.document.load(self.fileSystemView.getFile()),
             f"{language["save"]}": self.document.save,
             f"{language["MDEditor"]["link_file"]}": self.linkFile
         }
 
-        self.tree_.setPath("./")
-        self.tree_.tree.doubleClicked.connect(lambda: self.document.load(self.tree_.getFile()))
-        self.hlayout.addWidget(self.tree_, 10)
+        self.fileSystemView.setPath("./")
+        self.fileSystemView.tree.doubleClicked.connect(lambda: self.document.load(self.fileSystemView.getFile()))
+        self.hlayout.addWidget(self.fileSystemView, 10)
 
         self.tabs = QTabWidget()
        
@@ -194,9 +194,9 @@ class MarkdownEditor(QWidget):
 
     def set_root_path(self, path: str):        
         self.RootPath = path
-        self.tree_.setPath(path)
-        self.tree_.model.setRootPath(path)
-        self.tree_.RootPath = path
+        self.fileSystemView.setPath(path)
+        self.fileSystemView.model.setRootPath(path)
+        self.fileSystemView.RootPath = path
 
     def updateMarkdown(self):
         plain_text = self.texteditor.toPlainText()
@@ -214,10 +214,10 @@ class MarkdownEditor(QWidget):
 
     def selectPath(self, path):
         self.pathLabel.setText(path.replace(str(self.RootPath), ""))
-        self.tree_.tree.setCurrentIndex(self.tree_.model.index(path))
+        self.fileSystemView.tree.setCurrentIndex(self.fileSystemView.model.index(path))
 
     def linkFile(self):
-        path = self.tree_.getFile()
+        path = self.fileSystemView.getFile()
         if path:
             name = Path(path).name.split(".")[0]
             self.texteditor.textCursor().insertText(f"[{name}](file://{path})")
