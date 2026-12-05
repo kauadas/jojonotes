@@ -233,10 +233,9 @@ class TreeFileView(QWidget):
 
         if to:
             if os.path.isfile(path):
-                name, ext = os.path.splitext(path)
+                _, ext = os.path.splitext(path)
                 to = str(Path(parent)/to)
-                new_name, new_ext = os.path.splitext(to)
-                print(new_name, new_ext)
+                _, new_ext = os.path.splitext(to)
                 if not new_ext:
                     to += ext
             shutil.move(path, to)
