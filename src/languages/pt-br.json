@@ -38,8 +38,15 @@
     "MDEditor": {
         "Preview": "Preview",
         "Editor": "Editor",
-        "link_file": "Conectar",
+        "link_file": "Conectar Nota",
         "Text_here": "texto aqui"
+    },
+
+    "MDToolBar": {
+        "Header": "Cabeçalho",
+        "List": "Lista",
+        "Bold": "Negrito",
+        "Checklist": "Lista de Tarefas"
     }
 
 }

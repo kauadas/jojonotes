@@ -2,14 +2,16 @@ from PySide6.QtWidgets import QApplication
 from core.MainWindow import MainWindow
 from core.ProfileCreator import ProfileCreator, LanguageSelect
 from core.utils.DataClasses import Profile
+from core.utils.Paths import *
+from core.utils.i18n import Language
+from core.utils.FileSystem import load_json
 import sys
 import os
 import json
 
-EXECUTABLE_PATH = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else "."
 
 
-LAST_STATE = EXECUTABLE_PATH+"/lastState.json"
+LAST_STATE = get_last_state()
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
@@ -28,11 +30,10 @@ if __name__ == "__main__":
 
         profile = pc.profile
         profile.save(LAST_STATE)
-        profile.save(profile.root+"/profile.json")
+        profile.save(get_profile_json(profile))
     else:
         profile = Profile.load(LAST_STATE)
-        with open(profile.language, encoding="utf-8") as f:
-            language = json.load(f)
+        language = Language(profile.language)
 
     window = MainWindow(app, language)
     window.updateProfile(profile)

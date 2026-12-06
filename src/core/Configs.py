@@ -20,28 +20,28 @@ class Configs(QDialog):
         self.ScrollArea.setWidgetResizable(True)
         self.ScrollArea.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)        
         vlayout = QVBoxLayout(self.scrollcontainer)
-        ProfileTitle = QLabel(self.language["Configs"]["ProfileTitle"])
+        ProfileTitle = QLabel(self.language.get("ProfileTitle", "Configs", "Profile"))
         ProfileTitle.setMaximumHeight(100)
     
         vlayout.addWidget(ProfileTitle, 1)
         name_profile = QHBoxLayout()
-        self.name_label = QLabel(self.language["Configs"]["ProfileName"])
+        self.name_label = QLabel(self.language.get("ProfileName", "Configs", "Profile name:")) 
         self.name_input = QLineEdit()
         self.name_input.setText(MainWindow.Profile.name)
         name_profile.addWidget(self.name_label)
         name_profile.addWidget(self.name_input)
 
         self.changeProfile_layout = QHBoxLayout()
-        self.InputProfile = QPushButton(self.language["Configs"]["ChangeProfile"])
+        self.InputProfile = QPushButton(self.language.get("ChangeProfile", "Configs", "Change Profile"))
         self.InputProfile.pressed.connect(self.get_profile)
         self.changeProfile_layout.addWidget(self.InputProfile, 1)
 
-        self.InputNewProfile = QPushButton(self.language["Configs"]["NewProfile"])
+        self.InputNewProfile = QPushButton(self.language.get("NewProfile", "Configs", "Create a new profile"))
         self.InputNewProfile.pressed.connect(self.new_profile)
         self.changeProfile_layout.addWidget(self.InputNewProfile, 1)
 
         self.root_layout = QHBoxLayout()
-        Pathlabel = QLabel(self.language["Configs"]["ProfilePath"])
+        Pathlabel = QLabel(self.language.get("ProfilePath", "Configs", "get a ProfilePath"))
         self.rootPath = ""
         self.PathInput = QPushButton(Path(MainWindow.Profile.root).name)
         self.PathInput.pressed.connect(self.get_root_dir)
@@ -49,9 +49,9 @@ class Configs(QDialog):
         self.root_layout.addWidget(self.PathInput, 1)
 
         self.style_layout = QHBoxLayout()
-        Themelabel = QLabel(self.language["Configs"]["Theme"])
+        Themelabel = QLabel(self.language.get("Theme", "Configs", "theme"))
         self.stylePath = ""
-        self.ThemeInput = QPushButton(Path(MainWindow.Profile.style).name if MainWindow.Profile.style else self.language["default"])
+        self.ThemeInput = QPushButton(Path(MainWindow.Profile.style).name if MainWindow.Profile.style else self.language.get("default", default="default"))
         self.ThemeInput.pressed.connect(self.get_style_file)
         self.style_layout.addWidget(Themelabel, 1)
         self.style_layout.addWidget(self.ThemeInput, 1)
@@ -66,7 +66,7 @@ class Configs(QDialog):
         self.buttons = QHBoxLayout()
         ok = QPushButton("ok")
         ok.pressed.connect(self.ok)
-        cancel = QPushButton(self.language["cancel"])
+        cancel = QPushButton(self.language.get("cancel"))
         cancel.pressed.connect(lambda: self.done(0))
 
         self.buttons.addWidget(ok)
@@ -76,7 +76,7 @@ class Configs(QDialog):
     def get_root_dir(self):
         path = QFileDialog.getExistingDirectory(
                     self,
-                    self.language["select_path"],
+                    self.language.get("select_path", default="select a path"),
                     ""
                 )
                 
@@ -87,7 +87,7 @@ class Configs(QDialog):
     def get_style_file(self):
             path, _ = QFileDialog.getOpenFileName(
                         self,
-                        self.language["choose_style_file"],
+                        self.language.get("choose_style_file", default="choose a style file"),
                         "",
                         "*.css"
                     )
@@ -99,7 +99,7 @@ class Configs(QDialog):
     def get_profile(self):
                 path, _ = QFileDialog.getOpenFileName(
                     self,
-                    self.language["select_profile"],
+                    self.language.get("select_profile", default="select profile.json"),
                     "",
                     "profile.json"
                 )

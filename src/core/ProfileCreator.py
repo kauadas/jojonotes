@@ -22,7 +22,7 @@ class LanguageSelect(QInputDialog):
 
 
 class ProfileCreator(QDialog):
-    def __init__(self, language: dict):
+    def __init__(self, language):
         super().__init__()
         self.VLayout = QVBoxLayout(self)
 
@@ -30,26 +30,26 @@ class ProfileCreator(QDialog):
 
         self.language = language
 
-        Title = QLabel(language["ProfileCreator"]["Title"])
+        Title = QLabel(language.get("Title", "ProfileCreator", "Title"))
 
         self.name_layout = QHBoxLayout()
-        name = QLabel(language["Configs"]["ProfileName"])
+        name = QLabel(language.get("ProfileName", "Configs", "Name"))
         self.nameInput = QLineEdit()
         self.name_layout.addWidget(name, 1)
         self.name_layout.addWidget(self.nameInput, 1)
 
         self.root_layout = QHBoxLayout()
-        rootLabel = QLabel(language["Configs"]["ChangeProfile"])
+        rootLabel = QLabel(language.get("ChangeProfile", "Configs", "change profile"))
         self.rootPath = ""
-        self.rootInput = QPushButton(language["select_path"])
+        self.rootInput = QPushButton(language.get("select_dir", default="select a dir."))
         self.rootInput.pressed.connect(self.getRootDir)
         self.root_layout.addWidget(rootLabel, 1)
         self.root_layout.addWidget(self.rootInput, 1)
 
         self.style_layout = QHBoxLayout()
-        StyleLabel = QLabel(language["Configs"]["Theme"])
+        StyleLabel = QLabel(language.get("Theme", "Configs", "Theme"))
         self.stylePath = ""
-        self.styleInput = QPushButton(language["default"])
+        self.styleInput = QPushButton(language.get("default", default="default"))
         self.styleInput.pressed.connect(self.getStyleFile)
         self.style_layout.addWidget(StyleLabel, 1)
         self.style_layout.addWidget(self.styleInput, 1)
@@ -57,7 +57,7 @@ class ProfileCreator(QDialog):
         self.buttons = QHBoxLayout()
         ok = QPushButton("ok")
         ok.pressed.connect(self.ok)
-        cancel = QPushButton(language["cancel"])
+        cancel = QPushButton(language.get("cancel", default="cancel"))
         cancel.pressed.connect(lambda: self.done(0))
 
         self.buttons.addWidget(ok)
@@ -83,7 +83,7 @@ class ProfileCreator(QDialog):
     def getRootDir(self):
         path = QFileDialog.getExistingDirectory(
                     self,
-                    self.language["select_path"],
+                    self.language.get("select_path", default="select a path"),
                     ""
                 )
         
@@ -94,7 +94,7 @@ class ProfileCreator(QDialog):
     def getStyleFile(self):
         path, _ = QFileDialog.getOpenFileName(
                             self,
-                            self.language["choose_style_file"],
+                            self.language.get("choose_style_file", default="select a style file"),
                             "",
                             "*.css"
                         )

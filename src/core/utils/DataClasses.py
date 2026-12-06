@@ -1,4 +1,5 @@
 import json
+from .Style import Style
 
 __all__ = ["Profile"]
 
@@ -36,3 +37,6 @@ class Profile:
         with open(file, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=4)
 
+    def resolveStyle(self):
+        with open(self.style if self.style else "default.css", encoding="utf-8") as f:
+            return Style(f.read())

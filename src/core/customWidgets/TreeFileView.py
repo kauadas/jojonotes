@@ -16,9 +16,9 @@ class ButtonBar(QWidget):
         self.language = language
         self.blayout = QHBoxLayout(self)
 
-        button_unselect = QPushButton(language["TreeFileView"]["button_unselect"])
+        button_unselect = QPushButton(language.get("button_unselect", "TreeFileView", "unselect all"))
         add_file = QPushButton("+")
-        mkdir = QPushButton(language["TreeFileView"]["mkdir"])
+        mkdir = QPushButton(language.get("mkdir", "TreeFileView", "create a dir"))
         delete = QPushButton("-")
         button_unselect.clicked.connect(lambda: self.fileView.tree.setCurrentIndex(self.fileView.model.index(self.fileView.RootPath)))
         add_file.clicked.connect(self.newfile)
@@ -34,7 +34,7 @@ class ButtonBar(QWidget):
     def newfile(self, *args):
         path = (self.fileView.getPath() or self.fileView.RootPath) + "/"
         print(path)
-        filename, ok = QInputDialog.getText(None, "file name", self.language["TreeFileView"]["file_name"])
+        filename, ok = QInputDialog.getText(None, "file name", self.language.get("file_name", "TreeFileView", "unselect all"))
         if ok and path:
             extension = "*"+os.path.splitext(filename)[1]
             if extension in self.fileView.filters:
@@ -42,11 +42,11 @@ class ButtonBar(QWidget):
                 f.close()
 
             else:
-                QMessageBox.warning(self, "aviso", self.language["TreeFileView"]["file_extension_warning"])
+                QMessageBox.warning(self, "aviso", self.language.get("file_extension_warning", "TreeFileView", "unselect all"))
 
     def newdir(self, *args):
         path = (self.fileView.getPath() or self.fileView.RootPath) + "/"
-        dirname, ok = QInputDialog.getText(None, "dir name", self.language["TreeFileView"]["dir_name"])
+        dirname, ok = QInputDialog.getText(None, "dir name", self.language.get("dir_name", "TreeFileView", "set the dir name"))
         if ok and path:
             index = self.fileView.model.index((self.fileView.getPath() or self.fileView.RootPath))
             self.fileView.model.mkdir(index, dirname)
@@ -57,7 +57,7 @@ class ButtonBar(QWidget):
             reply = QMessageBox.warning(
             self,
             "delete file",
-            self.language["TreeFileView"]["del_file_warning"],
+            self.language.get("del_file_warning", "TreeFileView", "del file?"),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
             )
@@ -120,7 +120,7 @@ class ClipBoard:
                     shutil.copy2(src, dest)
 
             except Exception as e:
-                QMessageBox.warning(self.fileView, "paste error", self.fileView.language["copy_paste_error"].format(filename=filename, e=e))
+                QMessageBox.warning(self.fileView, "paste error", self.fileView.language.get("copy_paste_error", default="error pasting {filename}").format(filename=filename, e=e))
 
 
 
@@ -186,7 +186,7 @@ class TreeFileView(QWidget):
         menu = QMenu(self)
         actions = []
 
-        rename = QAction(self.language["TreeFileView"]["rename_title"])
+        rename = QAction(self.language.get("rename_title", "TreeFileView", "rename"))
         menu.addAction(rename)
         rename.triggered.connect(self.rename)
 
@@ -200,7 +200,7 @@ class TreeFileView(QWidget):
                 
 
         menu.addSeparator()
-        remove = QAction(self.language["TreeFileView"]["remove"])
+        remove = QAction(self.language.get("remove", "TreeFileView", "remove"))
         menu.addAction(remove)
         remove.triggered.connect(self.buttons.delfile)
 
@@ -229,7 +229,7 @@ class TreeFileView(QWidget):
     def rename(self):
         path = self.model.filePath(self.tree.currentIndex())
         parent = os.path.dirname(path)
-        to, _ = QInputDialog.getText(self, self.language["TreeFileView"]["rename_title"], self.language["TreeFileView"]["rename_text"])
+        to, _ = QInputDialog.getText(self, self.language.get("rename_title", "TreeFileView", "rename"), self.language.get("rename_text", "TreeFileView", "change the name"))
 
         if to:
             if os.path.isfile(path):
