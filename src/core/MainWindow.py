@@ -11,6 +11,7 @@ class MainWindowToolBar(QToolBar):
     def __init__(self, mainwindow):
         super().__init__()
         self.mw = mainwindow
+        self.setMovable(False)
         Configs_ = QAction("Configs", mainwindow)
         Configs_.triggered.connect(self.showConfigs)
         self.addAction(Configs_)
@@ -38,6 +39,7 @@ class MainWindow(QMainWindow):
         self.mdeditor.fileSystemView.model.rowsInserted.connect(self.nodeCanvas.reload)
         self.mdeditor.fileSystemView.model.rowsMoved.connect(self.nodeCanvas.reload)
         self.mdeditor.fileSystemView.model.rowsRemoved.connect(self.nodeCanvas.reload)
+
         self.mdeditor.Saved.connect(self.nodeCanvas.reload)
         
         self.tabs.addTab(self.mdeditor, "Markdown Editor")
@@ -48,12 +50,11 @@ class MainWindow(QMainWindow):
             self.Profile = Profile
 
         if self.Profile:
-            with open(self.Profile.style if self.Profile.style else "default.css", encoding="utf-8") as f:
-                    self.App.setStyleSheet(f.read())
-                    f.close()
+            style = self.Profile.resolveStyle()
+            self.App.setStyleSheet(style.interface)
             
             self.mdeditor.set_root_path(self.Profile.root)
-            self.mdeditor.styleMD = self.App.styleSheet()
+            self.mdeditor.styleMD = style.preview
 
             self.mdeditor.updateMarkdown()
 

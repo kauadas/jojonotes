@@ -1,9 +1,9 @@
 import os
 import json
 from pathlib import Path
-__all__ = ["load", "load_json", "save", "save_json"]
+__all__ = ["read_file", "load_json", "write_file", "save_json"]
 
-def load(path: str):
+def read_file(path: str):
     if os.path.isfile(path):
         with open(path, "r", encoding="utf-8") as f:
             return f.read()
@@ -17,7 +17,7 @@ def load_json(path: str):
 
     return {}
 
-def save(path: str, data: str):
+def write_file(path: str, data: str):
      with open(path, "w", encoding="utf-8") as f:
           f.write(data)
 

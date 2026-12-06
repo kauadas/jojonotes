@@ -1,10 +1,27 @@
-from PySide6.QtWidgets import (QPlainTextEdit, QHBoxLayout, 
-                               QVBoxLayout, QWidget, QTabWidget,
-                               QLabel, QToolBar)
+from PySide6.QtWidgets import (
+    QPlainTextEdit,
+    QHBoxLayout,
+    QVBoxLayout,
+    QSplitter,
+    QWidget,
+    QTabWidget,
+    QLabel,
+    QToolBar)
 
-from PySide6.QtCore import QSize, QRect, Qt, QUrl, Signal
-from PySide6.QtGui import (QColor, QPainter, QShortcut
-                           , QKeySequence, QAction, QTextCursor)
+from PySide6.QtCore import (
+    QSize,
+    QRect,
+    Qt, 
+    QUrl, 
+    Signal)
+from PySide6.QtGui import (
+    QColor,
+    QPainter,
+    QShortcut,
+    QKeySequence,
+    QAction,
+    QTextCursor,
+    QWheelEvent)
 
 from .customWidgets.ConverterMd import converter
 from .customWidgets.TreeFileView import TreeFileView
@@ -15,9 +32,12 @@ from .utils.FileSystem import *
 from pathlib import Path
 import os
 
-
-
 __all__ = ["MarkdownEditor"]
+
+
+LINE_NUMBER_BG = QColor("#21222c")
+LINE_NUMBER_FG = QColor("#6272a4")
+
 
 class LineNumberArea(QWidget):
     def __init__(self, editor):
@@ -66,9 +86,19 @@ class customTextEdit(QPlainTextEdit):
         cr = self.contentsRect()
         self.line_number_area.setGeometry(QRect(cr.left(), cr.top(), self.line_number_area_width(), cr.height()))
 
+    def wheelEvent(self, e: QWheelEvent) -> None:
+        if e.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            if e.angleDelta().y() > 0:
+                self.zoomIn(1)
+            else:
+                self.zoomIn(-1)
+
+        else:
+            return super().wheelEvent(e)
+
     def lineNumberAreaPaintEvent(self, event):
         painter = QPainter(self.line_number_area)
-        painter.fillRect(event.rect(), QColor("#393939"))
+        painter.fillRect(event.rect(), LINE_NUMBER_BG)
 
         block = self.firstVisibleBlock()
         block_number = block.blockNumber()
@@ -78,7 +108,7 @@ class customTextEdit(QPlainTextEdit):
         while block.isValid() and top <= event.rect().bottom():
             if block.isVisible() and bottom >= event.rect().top():
                 number = str(block_number + 1)
-                painter.setPen(QColor("#08FA00"))
+                painter.setPen(LINE_NUMBER_FG)
                 painter.drawText(
                     0, top, self.line_number_area.width() - 2, self.fontMetrics().height(),
                     Qt.AlignmentFlag.AlignRight, number
@@ -90,25 +120,22 @@ class customTextEdit(QPlainTextEdit):
             block_number += 1
 
 class ToolBar(QToolBar):
-    def __init__(self, textEditor, language):
+    def __init__(self, textEditor: MarkdownEditor, language: dict):
         super().__init__()
         self.textEditor = textEditor
-        self.setObjectName("MDToolbar")
-        add_header = QAction("#", textEditor)
-        add_header.triggered.connect(lambda: self.putText("# "))
-        self.addAction(add_header)
+        self.setMovable(False)
+        self.setObjectName("MDToolBar")
 
-        add_list = QAction("-", textEditor)
-        add_list.triggered.connect(lambda: self.putText("- "))
-        self.addAction(add_list)
+        def add(text, function):
+            action = QAction(text, textEditor)
+            action.triggered.connect(function)
+            self.addAction(action)
 
-        add_strong = QAction("BOLD", textEditor)
-        add_strong.triggered.connect(lambda: self.putText(f"**{language['MDEditor']['Text_here']}**"))
-        self.addAction(add_strong)
-
-    def putText(self, text):
-        self.textEditor.insertPlainText(text)
-        self.textEditor.setFocus()
+        add("title", lambda: self.textEditor.wrap_selection("# ", "", placeholder="HEADER"))
+        add("list", lambda: self.textEditor.wrap_selection("- ", "", placeholder="list"))
+        add("Strong", lambda: self.textEditor.wrap_selection("**", placeholder="BOLD"))
+        add("Checklist", lambda: self.textEditor.wrap_selection("- [ ] ", "", placeholder="checklist"))
+        
 
 
 class DocumentFile:
@@ -120,7 +147,7 @@ class DocumentFile:
         if path:
             self.MDEditor.actualPath = path
             self.MDEditor.selectPath(path)
-            save(path, self.MDEditor.texteditor.toPlainText())
+            write_file(path, self.MDEditor.texteditor.toPlainText())
 
             self.MDEditor.texteditor.document().setModified(False)
             self.MDEditor.pathLabel.setText(self.MDEditor.actualPath.replace(str(self.MDEditor.RootPath), ""))
@@ -129,7 +156,7 @@ class DocumentFile:
     def load(self, path):
         if path and os.path.isfile(path):
             self.MDEditor.actualPath = path
-            data = load(path)
+            data = read_file(path)
             self.MDEditor.texteditor.setPlainText(data)
             self.MDEditor.texteditor.document().setModified(False)
             self.MDEditor.selectPath(path)
@@ -145,13 +172,24 @@ class MarkdownEditor(QWidget):
     def __init__(self, language):
         super().__init__()
         self.hlayout = QHBoxLayout(self)
+        self.splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.hlayout.addWidget(self.splitter)
         self.vlayout = QVBoxLayout()
+        self.EditorSplitter = QWidget()
 
+        self.language = language
         self.actualPath = ""
         self.styleMD = ""
-        self.lastEditorContent = ""
+
+        self.pathLabel = QLabel("**")
+        self.pathLabel.setObjectName("MDPathLabel")
+        self.pathLabel.setProperty("modified", "false")
+        self.vlayout.addWidget(self.pathLabel, 1)
+        self.toolbar = ToolBar(self, language)
+        self.vlayout.addWidget(self.toolbar, 1)
         
         self.fileSystemView = TreeFileView(language)
+        self.fileSystemView.setMinimumWidth(190)
         self.document = DocumentFile(self)
         self.fileSystemView.context_menu_options = {
             f"{language["load"]}": lambda: self.document.load(self.fileSystemView.getFile()),
@@ -161,17 +199,14 @@ class MarkdownEditor(QWidget):
 
         self.fileSystemView.setPath("./")
         self.fileSystemView.tree.doubleClicked.connect(lambda: self.document.load(self.fileSystemView.getFile()))
-        self.hlayout.addWidget(self.fileSystemView, 10)
+        self.splitter.addWidget(self.fileSystemView)
 
-        self.tabs = QTabWidget()
+        self.EditorPreview = QTabWidget()
        
-        self.pathLabel = QLabel("**")
-        self.pathLabel.setObjectName("MDPathLabel")
-        self.vlayout.addWidget(self.pathLabel, 1)
-        
         self.texteditor = customTextEdit()
         self.texteditor.textChanged.connect(self.updateMarkdown)
         self.texteditor.textChanged.connect(self.fileEdited)
+
         self.texteditor.document().modificationChanged.connect(
         self.fileEdited)
 
@@ -180,14 +215,14 @@ class MarkdownEditor(QWidget):
         self.preview.bridge.check.connect(self.onChecklistChanged)
         self.updateMarkdown()
 
-        self.tabs.addTab(self.preview, language["MDEditor"]["Preview"])
-        self.tabs.addTab(self.texteditor, language["MDEditor"]["Editor"])
-
-        self.toolbar =ToolBar(self.texteditor, language)
-        self.vlayout.addWidget(self.toolbar, 1)
+        self.EditorPreview.addTab(self.texteditor, "Editor")
+        self.EditorPreview.addTab(self.preview, "Prévia")
         
-        self.vlayout.addWidget(self.tabs, 98)
-        self.hlayout.addLayout(self.vlayout, 90)
+        self.vlayout.addWidget(self.EditorPreview, 98)
+        self.EditorSplitter.setLayout(self.vlayout)
+        self.splitter.addWidget(self.EditorSplitter)
+
+        self.splitter.setSizes([240, 900])
 
         save_shortcut = QShortcut(QKeySequence.StandardKey.Save, self)
         save_shortcut.activated.connect(lambda: self.document.save(self.actualPath))
@@ -208,9 +243,13 @@ class MarkdownEditor(QWidget):
         modified = self.texteditor.document().isModified()
         if self.actualPath and modified:
             self.pathLabel.setText("*"+self.actualPath.replace(str(self.RootPath), ""))
-
+            self.pathLabel.setProperty("modified", "true")
         elif not modified:
             self.pathLabel.setText(self.actualPath.replace(str(self.RootPath), ""))
+            self.pathLabel.setProperty("modified", "false")
+
+        self.pathLabel.style().unpolish(self.pathLabel)
+        self.pathLabel.style().polish(self.pathLabel)
 
     def selectPath(self, path):
         self.pathLabel.setText(path.replace(str(self.RootPath), ""))
@@ -224,15 +263,11 @@ class MarkdownEditor(QWidget):
             self.texteditor.setFocus()
 
     def onChecklistChanged(self,id, state):
-        
         line = int(id.replace("CB", ""))
         block = self.texteditor.document().findBlockByNumber(line)
-        if not block.isValid():
-            return
-
+        if not block.isValid(): return
         cursor = QTextCursor(block)
         cursor.select(QTextCursor.SelectionType.LineUnderCursor)
-
         text = cursor.selectedText()
         if state:
             text = text.replace("[ ]", "[X]")
@@ -240,10 +275,19 @@ class MarkdownEditor(QWidget):
             text = text.replace("[X]", "[ ]").replace("[x]", "[ ]")
         cursor.insertText(text)
        
+    def wrap_selection(self, prefix: str = "", suffix: str | None = None, placeholder: str = ""):
+        suffix = suffix if suffix is not None else prefix
+        cursor = self.texteditor.textCursor()
+        selected = cursor.selectedText().replace("\u2029", "\n") or placeholder
+
+        if selected:
+            cursor.insertText(f"{prefix}{selected}{suffix}")
+
+        else:
+            cursor.insertText(f"{prefix}{self.language['MDEditor']['Text_here']}{suffix}")
 
     def onRedirect(self, url):
         url = QUrl(url)
-
         if url.isLocalFile() and url.toLocalFile().endswith(".md"):
             self.document.load(url.toLocalFile())
 

@@ -1,3 +1,5 @@
+/* interface */
+
 * {
     background-color: #282a36;
 }
@@ -6,11 +8,111 @@ body {
     font-family: sans-serif;
 }
 
+QTreeView {
+    background-color: #21222c;
+}
+
 MarkdownEditor #MDPathLabel {
-    border: 2px solid #bd93f9;
+    border: 2px solid #6272A4;
+    background-color: #21222c;
     border-radius: 5px;
     padding: 5px;
-    color: #bd93f9;
+}
+
+customTextEdit {
+    background-color: #21222c;
+}
+
+MarkdownEditor #MDPathLabel[modified="false"] {
+    color: #F8F8F2;
+}
+
+MarkdownEditor #MDPathLabel[modified="true"] {
+    color: #FFB86C;
+}
+
+QTabBar::tab {
+    background-color: #21222c;
+    border-radius: 5px;
+    padding: 5px;
+    color: #F8F8F2;
+}
+
+QTabBar::tab:selected {
+    border: 2px solid #2f323e;
+}
+
+MarkdownEditor QTabBar::tab {
+    background-color: #21222c;
+    border-radius: 5px;
+    padding: 5px;
+    color: #F8F8F2;
+}
+
+MarkdownEditor QTabWidget::pane {
+    border: 2px solid #21222c;
+}
+
+
+MarkdownEditor QTabBar::tab:selected {
+    border: 2px solid #6272A4;
+}
+
+
+MarkdownEditor QSplitter::handle {
+    background-color: #282a36;
+}
+
+MarkdownEditor #MDEditorSplitter::handle {
+    background-color: #bd93f9;
+}
+
+MarkdownEditor QSplitter::handle:hover {
+    background-color: #bd93f9;
+}
+
+QMenu {
+    border: 2px solid #bd93f9;
+    border-radius: 5px;
+    Color: #bd93f9;
+}
+
+/* Applies when selected, including when the tree loses focus */
+
+
+QTreeView::item::selected:!active {
+    background-color: #282a36;
+     border: 2px solid #6272A4;
+    border-radius: 10px;
+}
+
+MarkdownEditor #MDToolBar QToolButton {
+    background-color: #21222c;
+    border-radius: 5px;
+}
+
+
+MarkdownEditor #MDToolBar QToolButton:hover {
+    background-color: #282a36;
+}
+
+QPushButton {
+    background-color: #21222c;
+    border-radius: 5px;
+}
+
+QPushButton:hover {
+    background-color: #282a36;;
+    border-radius: 5px;
+}
+
+/* interface */
+
+/* preview */
+
+body {
+    background-color: #21222c;
+    font-family: sans-serif;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -46,29 +148,10 @@ li {
     color: #ff5555;
 }
 
-#MDToolbar * {
-    border: 2px solid #bd93f9;
-    border-radius: 5px;
-}
 
 table {
     color: #f8f8f2;
     background-color: #f8f8f2;
-}
-
-QMenu {
-    border: 2px solid #bd93f9;
-    border-radius: 5px;
-    Color: #bd93f9;
-}
-
-/* Applies when selected, including when the tree loses focus */
-
-
-QTreeView::item::selected:!active {
-    background-color: #282a36;
-    border: 2px solid #bd93f9;
-    border-radius: 10px;
 }
 
 math, math * {
@@ -79,3 +162,4 @@ math, math * {
     background-color: #282a36;
     color: #ff5555;
 }
+/* preview */

@@ -1,6 +1,6 @@
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWebEngineCore import QWebEngineSettings, QWebEngineScript
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, QUrl
 from PySide6.QtWebChannel import QWebChannel
 
 from PySide6.QtCore import QFile, Slot, Signal
