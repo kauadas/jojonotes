@@ -120,18 +120,13 @@ class customTextEdit(QPlainTextEdit):
             block_number += 1
 
 class ToolBar(QToolBar):
-<<<<<<< HEAD
     def __init__(self, textEditor: MarkdownEditor, language):
-=======
-    def __init__(self, textEditor: MarkdownEditor, language: dict):
->>>>>>> 98af660eb8be35036868a94c97dcf67744a92d4c
         super().__init__()
         self.textEditor = textEditor
         self.setMovable(False)
         self.setObjectName("MDToolBar")
 
         def add(text, function):
-<<<<<<< HEAD
             action = QAction(language.get(text, "MDToolBar", text), textEditor)
             action.triggered.connect(function)
             self.addAction(action)
@@ -139,15 +134,6 @@ class ToolBar(QToolBar):
         add("Header", lambda: self.textEditor.wrap_selection("# ", "", placeholder="HEADER"))
         add("List", lambda: self.textEditor.wrap_selection("- ", "", placeholder="list"))
         add("Bold", lambda: self.textEditor.wrap_selection("**", placeholder="BOLD"))
-=======
-            action = QAction(text, textEditor)
-            action.triggered.connect(function)
-            self.addAction(action)
-
-        add("title", lambda: self.textEditor.wrap_selection("# ", "", placeholder="HEADER"))
-        add("list", lambda: self.textEditor.wrap_selection("- ", "", placeholder="list"))
-        add("Strong", lambda: self.textEditor.wrap_selection("**", placeholder="BOLD"))
->>>>>>> 98af660eb8be35036868a94c97dcf67744a92d4c
         add("Checklist", lambda: self.textEditor.wrap_selection("- [ ] ", "", placeholder="checklist"))
         
 
@@ -229,13 +215,8 @@ class MarkdownEditor(QWidget):
         self.preview.bridge.check.connect(self.onChecklistChanged)
         self.updateMarkdown()
 
-<<<<<<< HEAD
         self.EditorPreview.addTab(self.texteditor, self.language.get("Editor", "MDEditor", "Editor"))
         self.EditorPreview.addTab(self.preview, self.language.get("Preview", "MDEditor", "Preview"))
-=======
-        self.EditorPreview.addTab(self.texteditor, "Editor")
-        self.EditorPreview.addTab(self.preview, "Prévia")
->>>>>>> 98af660eb8be35036868a94c97dcf67744a92d4c
         
         self.vlayout.addWidget(self.EditorPreview, 98)
         self.EditorSplitter.setLayout(self.vlayout)
@@ -303,11 +284,7 @@ class MarkdownEditor(QWidget):
             cursor.insertText(f"{prefix}{selected}{suffix}")
 
         else:
-<<<<<<< HEAD
             cursor.insertText(f"{prefix}{self.language.get("text_here", "MDEditor", "text here")}{suffix}")
-=======
-            cursor.insertText(f"{prefix}{self.language['MDEditor']['Text_here']}{suffix}")
->>>>>>> 98af660eb8be35036868a94c97dcf67744a92d4c
 
     def onRedirect(self, url):
         url = QUrl(url)

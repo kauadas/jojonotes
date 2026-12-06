@@ -31,21 +31,26 @@ MarkdownEditor #MDPathLabel[modified="true"] {
     color: #FFB86C;
 }
 
+QTabBar::pane {
+    border: 5px solid #21222c;
+    background-color: #21222c;
+}
+
 QTabBar::tab {
     background-color: #21222c;
-    border-radius: 5px;
-    padding: 5px;
+    padding: 10px;
     color: #F8F8F2;
 }
 
 QTabBar::tab:selected {
-    border: 2px solid #2f323e;
+    
+    background-color: #282a36;;
+    border-radius: 10px
 }
 
 MarkdownEditor QTabBar::tab {
-    background-color: #21222c;
+    border: 2px solid #282a36;
     border-radius: 5px;
-    padding: 5px;
     color: #F8F8F2;
 }
 
