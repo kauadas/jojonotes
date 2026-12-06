@@ -1,7 +1,7 @@
 import os
 import json
 from pathlib import Path
-__all__ = ["read_file", "load_json", "write_file", "save_json"]
+__all__ = ["read_file", "load_json", "write_file", "save_json", "newFile"]
 
 def read_file(path: str):
     if os.path.isfile(path):
@@ -27,7 +27,8 @@ def save_json(path: str, data: dict):
           json.dump(data, f)
 
 
-def newFile(path: str):    
-    f = open(path, "x")
-    f.close()
+def newFile(path: str):  
+    if not os.path.isfile(path):
+        f = open(path, "x")
+        f.close()
 

@@ -6,7 +6,8 @@ from PySide6.QtWidgets import (
     QWidget,
     QTabWidget,
     QLabel,
-    QToolBar)
+    QToolBar,
+    QFileDialog)
 
 from PySide6.QtCore import (
     QSize,
@@ -131,10 +132,15 @@ class ToolBar(QToolBar):
             action.triggered.connect(function)
             self.addAction(action)
 
+        add("new_note", self.textEditor.document.new)
+        add("save", self.textEditor.document.save)
+        add("save_as", self.textEditor.document.save_as)
+        self.addSeparator()
         add("Header", lambda: self.textEditor.wrap_selection("# ", "", placeholder="HEADER"))
         add("List", lambda: self.textEditor.wrap_selection("- ", "", placeholder="list"))
         add("Bold", lambda: self.textEditor.wrap_selection("**", placeholder="BOLD"))
         add("Checklist", lambda: self.textEditor.wrap_selection("- [ ] ", "", placeholder="checklist"))
+        add("Linkfile", lambda: self.textEditor.wrap_selection("[", "](url)", placeholder="text"))
         
 
 
@@ -153,6 +159,22 @@ class DocumentFile:
             self.MDEditor.pathLabel.setText(self.MDEditor.actualPath.replace(str(self.MDEditor.RootPath), ""))
             self.MDEditor.Saved.emit()
 
+    def save_as(self):
+        file, _ = QFileDialog.getSaveFileName(
+            self.MDEditor, 
+            self.MDEditor.language.get("save_as", default="save as"), 
+            self.MDEditor.RootPath, "*.md")
+
+        if not file.endswith(".md"):
+            file = file+".md"
+
+        self.save(file)
+
+    def new(self):
+        path = self.MDEditor.RootPath
+        filename = self.MDEditor.language.get("newNote")+".md"
+        newFile(path + f"/{filename}")
+    
     def load(self, path):
         if path and os.path.isfile(path):
             self.MDEditor.actualPath = path
@@ -174,10 +196,15 @@ class MarkdownEditor(QWidget):
         self.hlayout = QHBoxLayout(self)
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
         self.hlayout.addWidget(self.splitter)
-        self.vlayout = QVBoxLayout()
-        self.EditorSplitter = QWidget()
+        self.right = QWidget()
+        self.vlayout = QVBoxLayout(self.right)
+
+        self.vlayout.setContentsMargins(0,0,0,0)
+        self.vlayout.setSpacing(9)
 
         self.language = language
+        self.RootPath = ""
+        self.document = DocumentFile(self)
         self.actualPath = ""
         self.styleMD = ""
 
@@ -186,11 +213,11 @@ class MarkdownEditor(QWidget):
         self.pathLabel.setProperty("modified", "false")
         self.vlayout.addWidget(self.pathLabel, 1)
         self.toolbar = ToolBar(self, language)
-        self.vlayout.addWidget(self.toolbar, 1)
+        self.vlayout.addWidget(self.toolbar, 10)
         
         self.fileSystemView = TreeFileView(language)
         self.fileSystemView.setMinimumWidth(190)
-        self.document = DocumentFile(self)
+        
         self.fileSystemView.context_menu_options = {
             f"{language.get("load", default="load")}": lambda: self.document.load(self.fileSystemView.getFile()),
             f"{language.get("save", default="save")}": lambda: self.document.save(self.fileSystemView.getFile()),
@@ -204,7 +231,7 @@ class MarkdownEditor(QWidget):
         self.EditorPreview = QTabWidget()
        
         self.texteditor = customTextEdit()
-        self.texteditor.textChanged.connect(self.updateMarkdown)
+        self.texteditor.textChanged.connect(self.renderMarkdown)
         self.texteditor.textChanged.connect(self.fileEdited)
 
         self.texteditor.document().modificationChanged.connect(
@@ -213,14 +240,14 @@ class MarkdownEditor(QWidget):
         self.preview = MarkdownPreview()
         self.preview.bridge.redirected.connect(self.onRedirect)
         self.preview.bridge.check.connect(self.onChecklistChanged)
-        self.updateMarkdown()
+        self.renderMarkdown()
 
         self.EditorPreview.addTab(self.texteditor, self.language.get("Editor", "MDEditor", "Editor"))
         self.EditorPreview.addTab(self.preview, self.language.get("Preview", "MDEditor", "Preview"))
         
-        self.vlayout.addWidget(self.EditorPreview, 98)
-        self.EditorSplitter.setLayout(self.vlayout)
-        self.splitter.addWidget(self.EditorSplitter)
+        self.vlayout.addWidget(self.EditorPreview, 90)
+        self.right.setLayout(self.vlayout)
+        self.splitter.addWidget(self.right)
 
         self.splitter.setSizes([240, 900])
 
@@ -233,11 +260,16 @@ class MarkdownEditor(QWidget):
         self.fileSystemView.model.setRootPath(path)
         self.fileSystemView.RootPath = path
 
-    def updateMarkdown(self):
+    def renderMarkdown(self):
         plain_text = self.texteditor.toPlainText()
         convert = converter(plain_text, self.styleMD)
-        
-        self.preview.setHtml(convert)
+        basedir = (
+            Path(self.actualPath).parent
+            if self.actualPath
+            else (Path(self.RootPath) if self.RootPath else Path.home())
+        )
+
+        self.preview.setHtml(convert, QUrl.fromLocalFile(basedir))
 
     def fileEdited(self):
         modified = self.texteditor.document().isModified()
@@ -259,7 +291,7 @@ class MarkdownEditor(QWidget):
         path = self.fileSystemView.getFile()
         if path:
             name = Path(path).name.split(".")[0]
-            self.texteditor.textCursor().insertText(f"[{name}](file://{path})")
+            self.wrap_selection("[", f"](file://{path})", name)
             self.texteditor.setFocus()
 
     def onChecklistChanged(self,id, state):
@@ -285,6 +317,8 @@ class MarkdownEditor(QWidget):
 
         else:
             cursor.insertText(f"{prefix}{self.language.get("text_here", "MDEditor", "text here")}{suffix}")
+
+        self.texteditor.setFocus()
 
     def onRedirect(self, url):
         url = QUrl(url)

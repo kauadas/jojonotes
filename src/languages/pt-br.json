@@ -2,11 +2,13 @@
     "cancel": "Cancelar",
     "select_path": "selecione uma pasta",
     "choose_style_file": "selecione um arquivo de estilo",
+    "save_as": "salvar como",
     "select_profile": "Selecione um profile.json",
     "default": "Padrão",
     "load": "Abrir",
     "save": "Salvar",
     "copy_paste_error": "Falha ao copiar {filename}:\n{e}",
+    "newNote": "Nova Nota",
 
     "TreeFileView": {
     "button_unselect": "desmarcar tudo.",
@@ -14,7 +16,7 @@
     "file_name": "nome do arquivo",
     "file_extension_warning": "não foi possivel criar o arquivo \n extensão incompativel",
     "dir_name": "nome da pasta",
-    "del_file_warning": "Você tem certeza que deseja deletar este arquivo? \n",
+    "del_file_warning": "Você tem certeza que deseja deletar este arquivo? \n {filename}",
     "options": "Opções",
     "remove": "remover",
     "rename_title": "Renomear",
@@ -43,10 +45,14 @@
     },
 
     "MDToolBar": {
+        "new_note": "Nova Nota",
+        "save": "Salvar",
+        "save_as": "Salvar como",
         "Header": "Cabeçalho",
         "List": "Lista",
         "Bold": "Negrito",
-        "Checklist": "Lista de Tarefas"
+        "Checklist": "Lista de Tarefas",
+        "Linkfile": "Link"
     }
 
 }

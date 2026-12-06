@@ -72,10 +72,33 @@ class MarkdownPreview(QWebEngineView):
         script2 = get_js()
         self.page().scripts().insert(script2)
         settings = self.page().settings()
-        settings.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True)
-        settings.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True)
+        settings.setAttribute(
+            QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True
+            )
+        settings.setAttribute(
+            QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True
+            )
+        settings.setAttribute(
+            QWebEngineSettings.WebAttribute.JavascriptEnabled, True
+        )
+        settings.setAttribute(
+            QWebEngineSettings.WebAttribute.PluginsEnabled, False
+        )
 
         self.loadFinished.connect(lambda : self.page().runJavaScript(
                     "typeof QWebChannel",
                     lambda result: self.reload() if result == "undefined" else None
                 ))
+
+    def set_base_url(self, url: QUrl | str | None) -> None:
+        if url is None:
+            self._base_url = QUrl("about:blank")
+        elif isinstance(url, QUrl):
+            self._base_url = url
+        else:
+            self._base_url = QUrl(url)
+
+    def set_html(self, html: str, base_url: QUrl | str | None = None) -> None:
+        if base_url is not None:
+            self.set_base_url(base_url)
+        self.setHtml(html, self._base_url)

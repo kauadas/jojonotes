@@ -57,7 +57,7 @@ class ButtonBar(QWidget):
             reply = QMessageBox.warning(
             self,
             "delete file",
-            self.language.get("del_file_warning", "TreeFileView", "del file?"),
+            self.language.get("del_file_warning", "TreeFileView", "del file? {filename}").format(filename=file),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
             )

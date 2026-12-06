@@ -4,7 +4,6 @@ from core.ProfileCreator import ProfileCreator, LanguageSelect
 from core.utils.DataClasses import Profile
 from core.utils.Paths import *
 from core.utils.i18n import Language
-from core.utils.FileSystem import load_json
 import sys
 import os
 import json
