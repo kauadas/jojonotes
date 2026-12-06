@@ -96,6 +96,12 @@ MarkdownEditor #MDToolBar QToolButton {
     border-radius: 5px;
 }
 
+MarkdownEditor #MDToolBar::separator {
+    background-color: #44475a;
+    width: 1px;
+    margin: 4px 6px;
+}
+
 
 MarkdownEditor #MDToolBar QToolButton:hover {
     background-color: #282a36;
