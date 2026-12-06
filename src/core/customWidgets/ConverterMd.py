@@ -5,6 +5,7 @@ import latex2mathml.converter
 __all__ = ["converter"]
 checklist_pattern = r"^\s*[-*+]\s+\[([ xX])\]\s+(.+)$"
 latex_pattern = r"(?s)\$\$(.+?)\$\$"
+latex_inline_pattern = r"(?<!\$)\$(?!\$)([^\n$]+?)\$(?!\$)"
 def setCheckList(text: str):
     
     new_text = ""
@@ -26,6 +27,15 @@ def setCheckList(text: str):
     return new_text
 
 def latexConverter(text: str):
+    latexs = re.findall(latex_inline_pattern, text)
+    for latex in latexs:
+        try:
+            html = latex2mathml.converter.convert(latex, display="inline")
+        except:
+            html = latex
+
+        text = text.replace(f"${latex}$", html)
+
     latexs = re.findall(latex_pattern, text)
     for latex in latexs:
         try:
@@ -34,9 +44,8 @@ def latexConverter(text: str):
             html = latex
 
         text = text.replace(f"$${latex}$$", html)
-
-
     return text
+
 def converter(text, STYLE):
     css = "<style>\n%s\n</style>" % STYLE
 

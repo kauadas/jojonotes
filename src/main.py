@@ -17,7 +17,7 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
 
     if not os.path.isfile(LAST_STATE):
-        ls = LanguageSelect(EXECUTABLE_PATH)
+        ls = LanguageSelect("./")
         if ls.file:
             with open(ls.file, encoding="utf-8") as f:
                 language = json.load(f)

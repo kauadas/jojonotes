@@ -71,8 +71,9 @@ class MarkdownPreview(QWebEngineView):
         self.page().scripts().insert(script)
         script2 = get_js()
         self.page().scripts().insert(script2)
-        self.page().settings().setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True)
-        self.page().settings().setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True)
+        settings = self.page().settings()
+        settings.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True)
+        settings.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True)
 
         self.loadFinished.connect(lambda : self.page().runJavaScript(
                     "typeof QWebChannel",

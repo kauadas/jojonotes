@@ -1,5 +1,8 @@
 * {
     background-color: #282a36;
+}
+
+body {
     font-family: sans-serif;
 }
 
@@ -68,18 +71,10 @@ QTreeView::item::selected:!active {
     border-radius: 10px;
 }
 
-math[display="block"] {
-  padding: 1rem;
-  font-size: 1.5rem;
-  color: #8be9fd;
-  border-radius: 8px;
-  letter-spacing: 0.5rem;
+math, math * {
+    font-family: "STIX Two Math", "Cambria Math", serif;
+    color: #8be9fd;
 }
-
-math mn { color: #0284c7; } 
-math mi { font-style: italic; } 
-math mo { color: #64748b;} 
-
 .checklist {
     background-color: #282a36;
     color: #ff5555;
