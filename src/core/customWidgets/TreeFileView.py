@@ -157,6 +157,7 @@ class TreeFileView(QWidget):
         self.model.setNameFilters(self.filters)
         self.model.setNameFilterDisables(False)
         self.tree = QTreeView()
+        self.tree.setHeaderHidden(True)
         self.tree.setSelectionMode(QAbstractItemView.ExtendedSelection)
 
         self.tree.setDragEnabled(True)

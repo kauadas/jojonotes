@@ -56,7 +56,7 @@ class MainWindow(QMainWindow):
             self.mdeditor.set_root_path(self.Profile.root)
             self.mdeditor.styleMD = style.preview
 
-            self.mdeditor.updateMarkdown()
+            self.mdeditor.renderMarkdown()
 
             self.mdeditor.document.load(self.Profile.last_file or "")
 

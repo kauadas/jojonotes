@@ -38,6 +38,7 @@
     },
 
     "MDEditor": {
+        "BlankNote": "Sem Nota Selecionada",
         "Preview": "Preview",
         "Editor": "Editor",
         "link_file": "Conectar Nota",
@@ -50,6 +51,9 @@
         "save_as": "Salvar como",
         "Header": "Cabeçalho",
         "List": "Lista",
+        "Code": "Código",
+        "Math": "Matemática",
+        "Italic": "Itálico",
         "Bold": "Negrito",
         "Checklist": "Lista de Tarefas",
         "Linkfile": "Link"

@@ -39,7 +39,6 @@ __all__ = ["MarkdownEditor"]
 LINE_NUMBER_BG = QColor("#21222c")
 LINE_NUMBER_FG = QColor("#6272a4")
 
-
 class LineNumberArea(QWidget):
     def __init__(self, editor):
         super().__init__(editor)
@@ -139,6 +138,9 @@ class ToolBar(QToolBar):
         add("Header", lambda: self.textEditor.wrap_selection("# ", "", placeholder="HEADER"))
         add("List", lambda: self.textEditor.wrap_selection("- ", "", placeholder="list"))
         add("Bold", lambda: self.textEditor.wrap_selection("**", placeholder="BOLD"))
+        add("Italic", lambda: self.textEditor.wrap_selection("*", placeholder="text"))
+        add("Code", lambda: self.textEditor.wrap_selection("```", placeholder="code"))
+        add("Math", lambda: self.textEditor.wrap_selection("$", placeholder="x^2"))
         add("Checklist", lambda: self.textEditor.wrap_selection("- [ ] ", "", placeholder="checklist"))
         add("Linkfile", lambda: self.textEditor.wrap_selection("[", "](url)", placeholder="text"))
         
@@ -210,7 +212,7 @@ class MarkdownEditor(QWidget):
 
         self.pathLabel = QLabel("**")
         self.pathLabel.setObjectName("MDPathLabel")
-        self.pathLabel.setProperty("modified", "false")
+        self.pathLabel.setProperty("modified", "blank")
         self.vlayout.addWidget(self.pathLabel, 1)
         self.toolbar = ToolBar(self, language)
         self.vlayout.addWidget(self.toolbar, 10)
@@ -276,9 +278,12 @@ class MarkdownEditor(QWidget):
         if self.actualPath and modified:
             self.pathLabel.setText("*"+self.actualPath.replace(str(self.RootPath), ""))
             self.pathLabel.setProperty("modified", "true")
-        elif not modified:
+        elif self.actualPath and not modified:
             self.pathLabel.setText(self.actualPath.replace(str(self.RootPath), ""))
             self.pathLabel.setProperty("modified", "false")
+        else:
+            self.pathLabel.setText(self.language.get("BlankNote", "MDEditor", "blank note"))
+            self.pathLabel.setProperty("modified", "blank")
 
         self.pathLabel.style().unpolish(self.pathLabel)
         self.pathLabel.style().polish(self.pathLabel)

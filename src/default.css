@@ -31,6 +31,11 @@ MarkdownEditor #MDPathLabel[modified="true"] {
     color: #FFB86C;
 }
 
+MarkdownEditor #MDPathLabel[modified="blank"] {
+    color: #8be9fd;
+}
+
+
 QTabBar::pane {
     border: 5px solid #21222c;
     background-color: #21222c;
@@ -124,10 +129,16 @@ QPushButton:hover {
 body {
     background-color: #21222c;
     font-family: sans-serif;
+    margin-left: 20%;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1 {
     color: #bd93f9;
+    margin-left: 20px;
+}
+
+h2, h3, h4, h5, h6 {
+    color: #8be9fd;
     margin-left: 20px;
 }
 
@@ -136,7 +147,8 @@ p {
 }
 
 a {
-    color: #f1fa8c;
+    color: #8be9fd;
+    text-decoration: none;
 }
 
 a:visited {
@@ -161,7 +173,7 @@ li {
 
 
 table {
-    color: #f8f8f2;
+    color: #282a36;
     background-color: #f8f8f2;
 }
 
