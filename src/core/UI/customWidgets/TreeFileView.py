@@ -179,6 +179,8 @@ class TreeFileView(QWidget):
         self.vlayout.addWidget(self.buttons, 1)
         self.vlayout.addWidget(self.tree, 99)
 
+        self.setPath(str(Path.home()))
+
     def show_context_menu(self, pos: QPoint):
         file = self.getFile()
         if not file:

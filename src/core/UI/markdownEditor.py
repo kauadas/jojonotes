@@ -1,13 +1,15 @@
 from PySide6.QtWidgets import (
     QPlainTextEdit,
     QHBoxLayout,
+    QLineEdit,
     QVBoxLayout,
     QSplitter,
     QWidget,
     QTabWidget,
     QLabel,
     QToolBar,
-    QFileDialog)
+    QFileDialog,
+    QPushButton)
 
 from PySide6.QtCore import (
     QSize,
@@ -18,7 +20,6 @@ from PySide6.QtCore import (
 from PySide6.QtGui import (
     QColor,
     QPainter,
-    QShortcut,
     QKeySequence,
     QAction,
     QTextCursor,
@@ -28,9 +29,10 @@ from .customWidgets.ConverterMd import converter
 from .customWidgets.TreeFileView import TreeFileView
 from .customWidgets.CustomPreview import MarkdownPreview
 
-from .utils.FileSystem import *
+from ..utils.FileSystem import *
 
 from pathlib import Path
+import re
 import os
 
 __all__ = ["MarkdownEditor"]
@@ -126,31 +128,101 @@ class ToolBar(QToolBar):
         self.setMovable(False)
         self.setObjectName("MDToolBar")
 
-        def add(text, function):
+        def add(text, function, shortcut=None):
             action = QAction(language.get(text, "MDToolBar", text), textEditor)
             action.triggered.connect(function)
+            if shortcut:
+                action.setShortcut(shortcut)
+
             self.addAction(action)
 
         add("new_note", self.textEditor.document.new)
-        add("save", self.textEditor.document.save)
-        add("save_as", self.textEditor.document.save_as)
+        add("save", self.textEditor.document.save, QKeySequence.StandardKey.Save)
+        add("save_as", self.textEditor.document.save_as, QKeySequence.StandardKey.SaveAs)
         self.addSeparator()
-        add("Header", lambda: self.textEditor.wrap_selection("# ", "", placeholder="HEADER"))
+        add("Header", lambda: self.textEditor.wrap_selection("#", "", placeholder="HEADER"),
+            QKeySequence("ctrl+H"))
         add("List", lambda: self.textEditor.wrap_selection("- ", "", placeholder="list"))
-        add("Bold", lambda: self.textEditor.wrap_selection("**", placeholder="BOLD"))
+        add("Bold", lambda: self.textEditor.wrap_selection("**", placeholder="BOLD"), 
+            QKeySequence("ctrl+B"))
         add("Italic", lambda: self.textEditor.wrap_selection("*", placeholder="text"))
         add("Code", lambda: self.textEditor.wrap_selection("```", placeholder="code"))
         add("Math", lambda: self.textEditor.wrap_selection("$", placeholder="x^2"))
         add("Checklist", lambda: self.textEditor.wrap_selection("- [ ] ", "", placeholder="checklist"))
         add("Linkfile", lambda: self.textEditor.wrap_selection("[", "](url)", placeholder="text"))
+        add("Find", self.textEditor.findReplaceBar.toggle, QKeySequence("ctrl+F"))
+class FindReplaceBar(QToolBar):
+    def __init__(self, editor: MarkdownEditor, language):
+        super().__init__()
+        self.editor = editor
+        widget = QWidget()
+        hlayout = QHBoxLayout(widget)
+        vBarsLayout = QVBoxLayout()
+        vButtonsLayout = QVBoxLayout()
+        self.last_word = None
+        self.Findindex = 0
+
+        self.findInput = QLineEdit(placeholderText=language.get("FindInput", "MDEditor", "Text to find"))
+        vBarsLayout.addWidget(self.findInput)
+        self.replaceInput = QLineEdit(placeholderText=language.get("ReplaceInput", "MDEditor", "Replace by"))
+        vBarsLayout.addWidget(self.replaceInput)
+        hlayout.addLayout(vBarsLayout)
+        self.addWidget(widget)
         
+        replaceOnce = QPushButton(language.get("ReplaceOnce", "MDEditor", "Replace Once"))
+        replaceOnce.clicked.connect(lambda : self.replace(False))
+        vButtonsLayout.addWidget(replaceOnce)
+        replaceAll = QPushButton(language.get("ReplaceAll", "MDEditor", "Replace All"))
+        replaceAll.clicked.connect(self.replace)
+        vButtonsLayout.addWidget(replaceAll)
+        findButton = QPushButton(language.get("FindButton", "MDEditor", "find"))
+        findButton.clicked.connect(self.find)
+        vButtonsLayout.addWidget(findButton)
+        hlayout.addLayout(vButtonsLayout)
+
+        self.setHidden(True)
+
+    def toggle(self):
+        cursor = self.editor.texteditor.textCursor()
+        
+        self.setHidden(not self.isHidden())
+
+
+        selected = cursor.selectedText().replace("\u2029", "\n")
+        if selected:
+            self.findInput.setText(selected)
+
+
+    def replace(self, all=True):
+        text = self.editor.texteditor.toPlainText()
+        find = self.findInput.text()
+        replace = self.replaceInput.text()
+
+        new_text = re.sub(find, replace, text) if all else re.sub(find, replace, text, count=1)
+
+        self.editor.texteditor.setPlainText(new_text)
+        self.editor.texteditor.document().setModified(True)
+
+    def find(self):
+        complete_text = self.editor.texteditor.toPlainText()
+        text = self.findInput.text()
+        finds =  list(re.finditer(re.escape(text), complete_text))
+
+        if text != self.last_word:
+            self.last_word = text
+            self.index = 0
+
+        index = finds[self.index]
+        self.editor.moveTo(index.start(), index.end())
+        self.index += 1
+        self.index %= len(finds)
 
 
 class DocumentFile:
     def __init__(self, MDEditor):
         self.MDEditor = MDEditor
 
-    def save(self, path):
+    def save(self, path = None):
         path = path or self.MDEditor.actualPath
         if path:
             self.MDEditor.actualPath = path
@@ -167,14 +239,16 @@ class DocumentFile:
             self.MDEditor.language.get("save_as", default="save as"), 
             self.MDEditor.RootPath, "*.md")
 
-        if not file.endswith(".md"):
-            file = file+".md"
+        if file:
+            if not file.endswith(".md"):
+                file = file+".md"
 
-        self.save(file)
+            self.save(file)
 
     def new(self):
         path = self.MDEditor.RootPath
         filename = self.MDEditor.language.get("newNote")+".md"
+        print(path, filename)
         newFile(path + f"/{filename}")
     
     def load(self, path):
@@ -214,8 +288,11 @@ class MarkdownEditor(QWidget):
         self.pathLabel.setObjectName("MDPathLabel")
         self.pathLabel.setProperty("modified", "blank")
         self.vlayout.addWidget(self.pathLabel, 1)
+
+        self.findReplaceBar = FindReplaceBar(self, language)
         self.toolbar = ToolBar(self, language)
-        self.vlayout.addWidget(self.toolbar, 10)
+        self.vlayout.addWidget(self.toolbar, 1)
+        self.vlayout.addWidget(self.findReplaceBar, 10)
         
         self.fileSystemView = TreeFileView(language)
         self.fileSystemView.setMinimumWidth(190)
@@ -226,7 +303,6 @@ class MarkdownEditor(QWidget):
             f"{language.get("link_file", "MDEditor", "link file")}": self.linkFile
         }
 
-        self.fileSystemView.setPath("./")
         self.fileSystemView.tree.doubleClicked.connect(lambda: self.document.load(self.fileSystemView.getFile()))
         self.splitter.addWidget(self.fileSystemView)
 
@@ -252,9 +328,6 @@ class MarkdownEditor(QWidget):
         self.splitter.addWidget(self.right)
 
         self.splitter.setSizes([240, 900])
-
-        save_shortcut = QShortcut(QKeySequence.StandardKey.Save, self)
-        save_shortcut.activated.connect(lambda: self.document.save(self.actualPath))
 
     def set_root_path(self, path: str):        
         self.RootPath = path
@@ -324,6 +397,18 @@ class MarkdownEditor(QWidget):
             cursor.insertText(f"{prefix}{self.language.get("text_here", "MDEditor", "text here")}{suffix}")
 
         self.texteditor.setFocus()
+
+    def moveTo(self, index, select_end = None):
+        
+        if index != -1:
+            cursor = self.texteditor.textCursor()
+            cursor.setPosition(index)
+            if select_end:
+                cursor.setPosition(select_end, QTextCursor.MoveMode.KeepAnchor)
+
+            self.texteditor.setTextCursor(cursor)
+            self.texteditor.setFocus()
+
 
     def onRedirect(self, url):
         url = QUrl(url)

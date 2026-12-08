@@ -3,7 +3,7 @@ from PySide6.QtGui import (QMouseEvent, QPaintEvent,
                            QPainter, QColor, QPixmap,
                            QPen, QAction)
 from PySide6.QtCore import QPoint, Qt, QRect
-from DrawingTools import Pen, Erase, RectTool
+from core.UI.customWidgets.DrawingTools import Pen, Erase, RectTool
 
 def is_inside(p1, p2, x0, y0, x1, y1):
     rect = QRect(x0, y0, x1-x0, y1-y0)

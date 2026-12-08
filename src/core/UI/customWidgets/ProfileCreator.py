@@ -4,7 +4,7 @@ from PySide6.QtWidgets import (QDialog, QFileDialog, QLineEdit, QLabel,
 from PySide6.QtCore import Qt
 
 from pathlib import Path
-from .utils.DataClasses import Profile
+from ...utils.DataClasses import Profile
 import os
 
 __all__ = ["ProfileCreator"]

@@ -30,7 +30,7 @@ def get_webchannel_js():
     return script
 
 def get_js():
-    with open("core/customWidgets/JS_Scripts/WebChannel.js") as f:
+    with open("core/UI/customWidgets/JS_Scripts/WebChannel.js") as f:
         data = f.read()
         f.close()
 

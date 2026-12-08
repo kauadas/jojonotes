@@ -14,5 +14,4 @@ class Language:
         elif key in self.data:
             return self.data[key]
 
-        else:
-            return default
+        return default

@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QApplication
-from core.MainWindow import MainWindow
-from core.ProfileCreator import ProfileCreator, LanguageSelect
+from core.UI.MainWindow import MainWindow
+from core.UI.customWidgets.ProfileCreator import ProfileCreator, LanguageSelect
 from core.utils.DataClasses import Profile
 from core.utils.Paths import *
 from core.utils.i18n import Language

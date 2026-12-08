@@ -42,7 +42,12 @@
         "Preview": "Preview",
         "Editor": "Editor",
         "link_file": "Conectar Nota",
-        "Text_here": "texto aqui"
+        "Text_here": "texto aqui",
+        "FindInput": "Procurar por...",
+        "ReplaceInput": "Substituir por...",
+        "ReplaceOnce": "Substituir",
+        "ReplaceAll": "Substituir todos.",
+        "FindButton": "Procurar."
     },
 
     "MDToolBar": {
@@ -56,7 +61,8 @@
         "Italic": "Itálico",
         "Bold": "Negrito",
         "Checklist": "Lista de Tarefas",
-        "Linkfile": "Link"
+        "Linkfile": "Link",
+        "Find": "Barra de procurar"
     }
 
 }

@@ -2,7 +2,7 @@ from PySide6.QtWidgets import (QGraphicsView, QGraphicsScene, QGraphicsEllipseIt
                                QGraphicsTextItem, QGraphicsPathItem, QGraphicsItem)
 from PySide6.QtCore import Qt, QPointF, QTimer
 from PySide6.QtGui import QMouseEvent, QPainter, QColor, QPen, QPainterPath
-from .Nodes.FileNodes import getNodes
+from ..Nodes.FileNodes import getNodes
 from pathlib import Path
 import random
 import json
