@@ -41,6 +41,8 @@ class MainWindow(QMainWindow):
         self.mdeditor.fileSystemView.model.rowsRemoved.connect(self.nodeCanvas.reload)
 
         self.mdeditor.Saved.connect(self.nodeCanvas.reload)
+        self.mdeditor.fileSystemView.delFile.connect(self.onDeleteFile)
+        self.mdeditor.fileSystemView.renameFile.connect(self.onRenameFile)
         
         self.tabs.addTab(self.mdeditor, "Markdown Editor")
         self.tabs.addTab(self.nodeCanvas, "Node View")
@@ -61,3 +63,13 @@ class MainWindow(QMainWindow):
             self.mdeditor.document.load(self.Profile.last_file or "")
 
             self.nodeCanvas.loadPath(self.Profile.root)
+
+    def onDeleteFile(self, file):
+        if file == self.mdeditor.actualPath:
+            self.mdeditor.actualPath = ""
+            self.mdeditor.updatePathLabel()
+
+    def onRenameFile(self, old, new):
+        if old == self.mdeditor.actualPath:
+            self.mdeditor.actualPath = new
+            self.mdeditor.updatePathLabel()

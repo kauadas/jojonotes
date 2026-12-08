@@ -225,19 +225,24 @@ class DocumentFile:
     def save(self, path = None):
         path = path or self.MDEditor.actualPath
         if path:
+
+            write_file(path, self.MDEditor.texteditor.toPlainText())
             self.MDEditor.actualPath = path
             self.MDEditor.selectPath(path)
-            write_file(path, self.MDEditor.texteditor.toPlainText())
-
             self.MDEditor.texteditor.document().setModified(False)
-            self.MDEditor.pathLabel.setText(self.MDEditor.actualPath.replace(str(self.MDEditor.RootPath), ""))
+            self.MDEditor.updatePathLabel()
             self.MDEditor.Saved.emit()
 
-    def save_as(self):
+        else:
+            self.save_as()
+
+        
+
+    def save_as(self, path = ""):
         file, _ = QFileDialog.getSaveFileName(
-            self.MDEditor, 
+            self.MDEditor,
             self.MDEditor.language.get("save_as", default="save as"), 
-            self.MDEditor.RootPath, "*.md")
+            path or self.MDEditor.RootPath, "*.md")
 
         if file:
             if not file.endswith(".md"):
@@ -248,8 +253,8 @@ class DocumentFile:
     def new(self):
         path = self.MDEditor.RootPath
         filename = self.MDEditor.language.get("newNote")+".md"
-        print(path, filename)
-        newFile(path + f"/{filename}")
+        dest_path = get_unique_name(path, filename)
+        newFile(dest_path)
     
     def load(self, path):
         if path and os.path.isfile(path):
@@ -299,7 +304,7 @@ class MarkdownEditor(QWidget):
         
         self.fileSystemView.context_menu_options = {
             f"{language.get("load", default="load")}": lambda: self.document.load(self.fileSystemView.getFile()),
-            f"{language.get("save", default="save")}": lambda: self.document.save(self.fileSystemView.getFile()),
+            f"{language.get("save", default="save")}": lambda: self.document.save_as(self.fileSystemView.getFile()),
             f"{language.get("link_file", "MDEditor", "link file")}": self.linkFile
         }
 
@@ -310,10 +315,10 @@ class MarkdownEditor(QWidget):
        
         self.texteditor = customTextEdit()
         self.texteditor.textChanged.connect(self.renderMarkdown)
-        self.texteditor.textChanged.connect(self.fileEdited)
+        self.texteditor.textChanged.connect(self.updatePathLabel)
 
         self.texteditor.document().modificationChanged.connect(
-        self.fileEdited)
+        self.updatePathLabel)
 
         self.preview = MarkdownPreview()
         self.preview.bridge.redirected.connect(self.onRedirect)
@@ -346,7 +351,7 @@ class MarkdownEditor(QWidget):
 
         self.preview.setHtml(convert, QUrl.fromLocalFile(basedir))
 
-    def fileEdited(self):
+    def updatePathLabel(self):
         modified = self.texteditor.document().isModified()
         if self.actualPath and modified:
             self.pathLabel.setText("*"+self.actualPath.replace(str(self.RootPath), ""))
@@ -362,7 +367,7 @@ class MarkdownEditor(QWidget):
         self.pathLabel.style().polish(self.pathLabel)
 
     def selectPath(self, path):
-        self.pathLabel.setText(path.replace(str(self.RootPath), ""))
+        self.updatePathLabel()
         self.fileSystemView.tree.setCurrentIndex(self.fileSystemView.model.index(path))
 
     def linkFile(self):
