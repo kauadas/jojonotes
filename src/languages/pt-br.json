@@ -10,6 +10,8 @@
     "copy_paste_error": "Falha ao copiar {filename}:\n{e}",
     "newNote": "Nova Nota",
 
+    "SaveWarning": "Arquivo contem modificações não salvas, tem certeza que quer continuar? \n você pode perder seu progresso. \n clique em salvar para salvar e prosseguir.",
+
     "TreeFileView": {
     "button_unselect": "desmarcar tudo.",
     "mkdir": "novo diretório",

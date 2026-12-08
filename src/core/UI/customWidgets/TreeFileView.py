@@ -1,9 +1,17 @@
 from PySide6.QtGui import QAction, QKeySequence, QGuiApplication, QShortcut
-from PySide6.QtCore import Qt, QPoint, QMimeData, QUrl, QDir
-from PySide6.QtWidgets import (QTreeView, QHBoxLayout, QVBoxLayout, QWidget,
-                                QFileSystemModel, QPushButton, QInputDialog, QMenu,
-                                  QAbstractItemView, QMessageBox)
+from PySide6.QtCore import Qt, QPoint, QMimeData, QUrl, QDir, Signal
+from PySide6.QtWidgets import (
+    QTreeView, 
+    QHBoxLayout, 
+    QVBoxLayout, QWidget,
+    QFileSystemModel,
+    QPushButton,
+    QInputDialog,
+    QMenu,
+    QAbstractItemView,
+    QMessageBox)
 from pathlib import Path
+from ...utils.FileSystem import get_unique_name
 import os
 import shutil
 
@@ -52,18 +60,27 @@ class ButtonBar(QWidget):
             self.fileView.model.mkdir(index, dirname)
 
     def delfile(self, *args):
-        file = self.fileView.getFile() or self.fileView.getPath()
-        if file and file != self.fileView.RootPath:
-            reply = QMessageBox.warning(
-            self,
-            "delete file",
-            self.language.get("del_file_warning", "TreeFileView", "del file? {filename}").format(filename=file),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-            )
+        selection_model = self.fileView.tree.selectionModel()
+        if not selection_model: return
 
-            if reply == QMessageBox.StandardButton.Yes:
-                self.fileView.model.remove(self.fileView.tree.currentIndex())
+        selected_rows = selection_model.selectedRows(0)
+        if not selected_rows: return
+
+        model = self.fileView.tree.model()
+        for index in selected_rows:
+            file = model.filePath(index)
+            if file and file != self.fileView.RootPath:
+                reply = QMessageBox.warning(
+                self,
+                "delete file",
+                self.language.get("del_file_warning", "TreeFileView", "del file? {filename}").format(filename=file),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+                )
+
+                if reply == QMessageBox.StandardButton.Yes:
+                    self.fileView.model.remove(index)
+                    self.fileView.delFile.emit(file)
 
 class ClipBoard:
     def __init__(self, fileView):
@@ -110,7 +127,7 @@ class ClipBoard:
                 continue
 
             filename = os.path.basename(src)
-            dest = self._get_unique_path(target_path, filename)
+            dest = get_unique_name(target_path, filename)
 
             try:
                 if os.path.isdir(src):
@@ -123,23 +140,9 @@ class ClipBoard:
                 QMessageBox.warning(self.fileView, "paste error", self.fileView.language.get("copy_paste_error", default="error pasting {filename}").format(filename=filename, e=e))
 
 
-
-    def _get_unique_path(self, directory, filename):
-        dest_path = os.path.join(directory, filename)
-        if not os.path.exists(dest_path):
-            return dest_path
-
-        name, ext = os.path.splitext(filename)
-        counter = 1
-        while os.path.exists(dest_path):
-            suffix = " - Copia" if counter == 1 else f" - Copia ({counter})"
-            dest_path = os.path.join(directory, f"{name}{suffix}{ext}")
-            counter += 1
-
-        return dest_path
-
-
 class TreeFileView(QWidget):
+    delFile = Signal(str)
+    renameFile = Signal(str, str)
     def __init__(self, language, filters = None):
         super().__init__()
         self.vlayout = QVBoxLayout(self)
@@ -237,8 +240,13 @@ class TreeFileView(QWidget):
         if to:
             if os.path.isfile(path):
                 _, ext = os.path.splitext(path)
-                to = str(Path(parent)/to)
                 _, new_ext = os.path.splitext(to)
                 if not new_ext:
                     to += ext
-            shutil.move(path, to)
+                target = str(Path(parent) / to)
+                if target != path:
+                    target = get_unique_name(parent, to)
+                
+                
+            shutil.move(path, target)
+            self.renameFile.emit(path, target)

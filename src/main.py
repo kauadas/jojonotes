@@ -20,8 +20,7 @@ if __name__ == "__main__":
     if not os.path.isfile(LAST_STATE):
         ls = LanguageSelect("./")
         if ls.file:
-            with open(ls.file, encoding="utf-8") as f:
-                language = json.load(f)
+            language = Language(ls.file)
 
         pc = ProfileCreator(language)
         pc.language_path = ls.file

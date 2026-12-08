@@ -1,7 +1,7 @@
 import os
 import json
 from pathlib import Path
-__all__ = ["read_file", "load_json", "write_file", "save_json", "newFile"]
+__all__ = ["read_file", "load_json", "write_file", "save_json", "newFile", "get_unique_name"]
 
 def read_file(path: str):
     if os.path.isfile(path):
@@ -32,3 +32,16 @@ def newFile(path: str):
         f = open(path, "x")
         f.close()
 
+def get_unique_name(dir, file):
+    dest_path = os.path.join(dir, file)
+    if not os.path.exists(dest_path):
+        return dest_path
+
+    name, ext = os.path.splitext(file)
+    counter = 2
+    while os.path.exists(dest_path):
+        suffix = counter
+        dest_path = os.path.join(dir, f"{name} - {suffix}{ext}")
+        counter += 1
+
+    return dest_path

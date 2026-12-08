@@ -39,9 +39,9 @@ class ProfileCreator(QDialog):
         self.name_layout.addWidget(self.nameInput, 1)
 
         self.root_layout = QHBoxLayout()
-        rootLabel = QLabel(language.get("ChangeProfile", "Configs", "change profile"))
+        rootLabel = QLabel(language.get("ProfilePath", "Configs", "Profile path"))
         self.rootPath = ""
-        self.rootInput = QPushButton(language.get("select_dir", default="select a dir."))
+        self.rootInput = QPushButton(language.get("select_path", default="select a dir."))
         self.rootInput.pressed.connect(self.getRootDir)
         self.root_layout.addWidget(rootLabel, 1)
         self.root_layout.addWidget(self.rootInput, 1)
