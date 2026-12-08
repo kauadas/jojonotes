@@ -77,7 +77,7 @@ class Configs(QDialog):
         path = QFileDialog.getExistingDirectory(
                     self,
                     self.language.get("select_path", default="select a path"),
-                    ""
+                    str(Path.home())
                 )
                 
         if path:
@@ -88,7 +88,7 @@ class Configs(QDialog):
             path, _ = QFileDialog.getOpenFileName(
                         self,
                         self.language.get("choose_style_file", default="choose a style file"),
-                        "",
+                        str(Path.home()),
                         "*.css"
                     )
                     
@@ -100,7 +100,7 @@ class Configs(QDialog):
                 path, _ = QFileDialog.getOpenFileName(
                     self,
                     self.language.get("select_profile", default="select profile.json"),
-                    "",
+                    str(Path.home()),
                     "profile.json"
                 )
                         

@@ -84,7 +84,7 @@ class ProfileCreator(QDialog):
         path = QFileDialog.getExistingDirectory(
                     self,
                     self.language.get("select_path", default="select a path"),
-                    ""
+                    str(Path.home())
                 )
         
         if path:
@@ -95,7 +95,7 @@ class ProfileCreator(QDialog):
         path, _ = QFileDialog.getOpenFileName(
                             self,
                             self.language.get("choose_style_file", default="select a style file"),
-                            "",
+                            str(Path.home()),
                             "*.css"
                         )
                 
