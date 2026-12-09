@@ -17,7 +17,9 @@ from PySide6.QtCore import (
     QRect,
     Qt, 
     QUrl, 
-    Signal)
+    Signal,
+    QTimer
+    )
 from PySide6.QtGui import (
     QColor,
     QPainter,
@@ -218,7 +220,6 @@ class FindReplaceBar(QToolBar):
         self.index += 1
         self.index %= len(finds)
 
-
 class DocumentFile:
     def __init__(self, MDEditor):
         self.MDEditor = MDEditor
@@ -300,6 +301,10 @@ class MarkdownEditor(QWidget):
         self.document = DocumentFile(self)
         self.actualPath = ""
         self.styleMD = ""
+        self.clock = QTimer(self)
+        self.clock.setInterval(300)
+        self.clock.timeout.connect(self.renderMarkdown)
+        self.clock.setSingleShot(True)
 
         self.pathLabel = QLabel("**")
         self.pathLabel.setObjectName("MDPathLabel")
@@ -326,7 +331,7 @@ class MarkdownEditor(QWidget):
         self.EditorPreview = QTabWidget()
        
         self.texteditor = customTextEdit()
-        self.texteditor.textChanged.connect(self.renderMarkdown)
+        self.texteditor.textChanged.connect(self.OnTextChange)
         self.texteditor.textChanged.connect(self.updatePathLabel)
 
         self.texteditor.document().modificationChanged.connect(
@@ -346,6 +351,9 @@ class MarkdownEditor(QWidget):
 
         self.splitter.setSizes([240, 900])
 
+    def OnTextChange(self):
+        self.clock.start()
+
     def set_root_path(self, path: str):        
         self.RootPath = path
         self.fileSystemView.setPath(path)
@@ -353,6 +361,7 @@ class MarkdownEditor(QWidget):
         self.fileSystemView.RootPath = path
 
     def renderMarkdown(self):
+        print("ok")
         plain_text = self.texteditor.toPlainText()
         convert = converter(plain_text, self.styleMD)
         basedir = (
