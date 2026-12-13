@@ -1,7 +1,7 @@
 import re
 import os
 from pathlib import Path
-pattern = r"(?<!!)\[([^\]]+)\]\(([^)]+)\)"
+pattern = r"(?<!!)\[([^\]]+)\]\(<([^)]+)>\)"
 
 def getNodes(path):
     nodes = {}

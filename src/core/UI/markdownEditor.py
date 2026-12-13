@@ -395,7 +395,7 @@ class MarkdownEditor(QWidget):
         path = self.fileSystemView.getFile()
         if path:
             name = Path(path).name.split(".")[0]
-            self.wrap_selection("[", f"](file://{path})", name)
+            self.wrap_selection("[", f"](<file://{path}>)", name)
             self.texteditor.setFocus()
 
     def onChecklistChanged(self,id, state):
