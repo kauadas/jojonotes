@@ -173,7 +173,7 @@ class NodeCanvas(QGraphicsView):
                 x += dp * porcent_x/100
                 y += dp * (100 - porcent_x)/100
 
-            length = len(f) + sum([len(nodes_json[i]) for i in f])
+            length = len(f) + sum([len(nodes_json.get(i, [])) for i in f])
             size = 20 + length*(120//len_nodes)
             color = min(size // 95, len(colors) - 1)
             node = Node(self, n, x, y, size, colors[color])

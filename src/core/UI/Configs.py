@@ -4,6 +4,7 @@ from PySide6.QtCore import Qt
 from pathlib import Path
 from ..utils.DataClasses import Profile
 from .customWidgets.ProfileCreator import ProfileCreator
+from .customWidgets.SyncFiles import SyncOptions
 
 __all__ = ["Configs"]
 
@@ -56,10 +57,16 @@ class Configs(QDialog):
         self.style_layout.addWidget(Themelabel, 1)
         self.style_layout.addWidget(self.ThemeInput, 1)
 
+        self.sync_layout = QHBoxLayout()
+        self.SyncInput = QPushButton(self.language.get("Sync", default="Sync files"))
+        self.SyncInput.pressed.connect(self.init_sync)
+        self.sync_layout.addWidget(self.SyncInput, 1)
+
         vlayout.addLayout(name_profile, 2)
         vlayout.addLayout(self.changeProfile_layout)
         vlayout.addLayout(self.root_layout, 2)
         vlayout.addLayout(self.style_layout, 2)
+        vlayout.addLayout(self.sync_layout)
         vlayout.addStretch()
     
         self.VLayout.addWidget(self.ScrollArea)
@@ -118,6 +125,10 @@ class Configs(QDialog):
             self.mainWindow.updateProfile(pc.profile)
             self.done(1)
 
+    def init_sync(self):
+         SyncOptions(self.language, self.mainWindow.Profile).exec()
+
     def ok(self):
          self.mainWindow.updateProfile()
          self.done(1)
+
