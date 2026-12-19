@@ -2,6 +2,7 @@ import socket
 import struct
 import json
 import os
+from pathlib import Path
 
 hostname = socket.gethostname()
 IPAddr = socket.gethostbyname(hostname)
@@ -62,10 +63,12 @@ class Server:
         file_size = os.path.getsize(path)
 
         meta_path = path if root is None else os.path.relpath(path, root)
+        last_m = Path(path).stat().st_mtime
         metadata = {
             "from": from_,
             "path": meta_path,
-            "filesize": file_size
+            "filesize": file_size,
+            "mtime": last_m
         }
 
         print(metadata)
@@ -91,6 +94,9 @@ class Server:
             if data_ == "sucess":
                 print("break")
                 break
+
+            if data_ == "fail":
+                return "fail"
 
     def close(self):
         if self.c:
@@ -126,7 +132,15 @@ class Client:
             return 0
 
         filesize = metadata["filesize"]
+        last_m = metadata["mtime"]
         path_ = os.path.join(path, metadata["path"])
+
+        if os.path.exists(path_):
+            path_last_m = Path(path_).stat().st_mtime
+            if path_last_m >= last_m:
+                return 1
+
+
         left_data = filesize
 
         dirs_, filename = os.path.split(path_)
@@ -138,7 +152,15 @@ class Client:
                 left_data -= CHUNK_SIZE
 
         print(metadata["from"], metadata["path"])
-        self.sock.sendall("sucess".encode("utf-8"))
+        return 1
+
+    def sucess(self):
+        if self.sock:
+            self.sock.sendall("sucess".encode("utf-8"))
+
+    def fail(self):
+        if self.sock:
+            self.sock.sendall("fail".encode("utf-8"))
 
     def close(self):
         if not self.sock: return
@@ -169,7 +191,11 @@ class Sync:
 
         for file in files:
             self.server.sendFile(from_, file, root)
-            self.server.await_response()
+            status = self.server.await_response()
+            
+            if status == "fail":
+                print("fail")
+                break
 
         self.server.close()
 
@@ -177,6 +203,15 @@ class Sync:
         print(path)
         self.client.connect()
         while True:
-            d = self.client.recvFile(of, path)
+            try:
+                d = self.client.recvFile(of, path)
+
+            except Exception as e:
+                print(e)
+                d = 0
+
             if d == 0:
+                self.client.fail()
                 break
+
+            self.client.sucess()
