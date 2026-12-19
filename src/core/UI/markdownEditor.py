@@ -395,7 +395,8 @@ class MarkdownEditor(QWidget):
         path = self.fileSystemView.getFile()
         if path:
             name = Path(path).name.split(".")[0]
-            self.wrap_selection("[", f"](<file://{path}>)", name)
+            path = os.path.relpath(path, self.RootPath)
+            self.wrap_selection("[", f"](<{path}>)", name)
             self.texteditor.setFocus()
 
     def onChecklistChanged(self,id, state):
@@ -437,8 +438,9 @@ class MarkdownEditor(QWidget):
 
 
     def onRedirect(self, url):
-        url = QUrl(url)
-        if url.isLocalFile() and url.toLocalFile().endswith(".md"):
-            self.document.load(url.toLocalFile())
+        print(url)
+        url = os.path.join(self.RootPath, url)
+        if os.path.isfile(url) and url.endswith(".md"):
+            self.document.load(url)
 
         

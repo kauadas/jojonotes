@@ -18,6 +18,6 @@ new QWebChannel(qt.webChannelTransport, function(channel) {
         if (!link) return;
 
         event.preventDefault();
-        backend.onRedirect(link.href)
+        backend.onRedirect(link.getAttribute('href'))
     })
 });
