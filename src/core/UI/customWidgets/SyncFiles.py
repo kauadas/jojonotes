@@ -36,6 +36,7 @@ class SenderDialog(QDialog):
 
         sync.connect(port=self.port)
         sync.send(self.profile.name, files, rootPath)
+        self.done(1)
 
 
 class ReceiveDialog(QDialog):
@@ -64,6 +65,7 @@ class ReceiveDialog(QDialog):
         port = int(self.port.text())
         sync.connect(ip, port)
         sync.recv(self.profile.name, rootPath)
+        self.done(1)
 
 
 class SyncOptions(QDialog):
@@ -84,8 +86,8 @@ class SyncOptions(QDialog):
 
     def setSender(self):
         SenderDialog(self.language, self.profile).exec()
-        self.close()
+        self.done(1)
 
     def setReceiver(self):
         ReceiveDialog(self.language, self.profile).exec()
-        self.close()
+        self.done(1)
