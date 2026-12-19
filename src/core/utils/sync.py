@@ -4,8 +4,6 @@ import json
 import os
 from pathlib import Path
 
-hostname = socket.gethostname()
-IPAddr = socket.gethostbyname(hostname)
 CHUNK_SIZE = 1024
 
 all = ["getIP", "genPort", "Sync"]
@@ -18,6 +16,8 @@ def getIP():
         return s.getsockname()[0]
     finally:
         s.close()
+
+IPAddr = getIP()
 
 def genPort():
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
