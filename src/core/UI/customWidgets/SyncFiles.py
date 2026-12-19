@@ -33,9 +33,13 @@ class SenderDialog(QDialog):
     def send(self):
         rootPath = self.profile.root
         files = list_files(rootPath)
+        filtered_files = []
+        for file in files:
+                 if not file.endswith("profile.json"):
+                      filtered_files.append(file)
 
         sync.connect(port=self.port)
-        sync.send(self.profile.name, files, rootPath)
+        sync.send(self.profile.name, filtered_files, rootPath)
         self.done(1)
 
 
