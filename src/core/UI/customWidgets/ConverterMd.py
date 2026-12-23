@@ -3,7 +3,7 @@ import re
 import latex2mathml.converter
 
 __all__ = ["converter"]
-checklist_pattern = r"^\s*[-*+]\s+\[([ xX])\]\s+(.+)$"
+checklist_pattern = checklist_pattern = r"^([ \t]*)[-*+]\s+\[([ xX])\]\s+(.+)$"
 latex_pattern = r"(?s)\$\$(.+?)\$\$"
 latex_inline_pattern = r"(?<!\$)\$(?!\$)([^\n$]+?)\$(?!\$)"
 def setCheckList(text: str):
@@ -13,10 +13,12 @@ def setCheckList(text: str):
     for line in text.splitlines():
         checklist = re.match(checklist_pattern, line)
         if checklist:
-            completed = " checked" if checklist.group(1).lower() == "x" else ""
+            indent = checklist.group(1)
+            indent_html = indent.replace("\t", "&emsp;" * 4).replace(" ", "&nbsp;")
+            completed = " checked" if checklist.group(2).lower() == "x" else ""
             new_text += f'''<div class="checklist">
-            <input type="checkbox" id="CB{i}"{completed}/>
-            <label>{checklist.group(2)}</label>
+            {indent_html}<input type="checkbox" id="CB{i}"{completed}/>
+            <label>{checklist.group(3)}</label>
             </div>'''
             
         else:
@@ -49,6 +51,7 @@ def latexConverter(text: str):
 def converter(text, STYLE):
     css = "<style>\n%s\n</style>" % STYLE
 
+    text = text.expandtabs(4)
     text = setCheckList(text)
     text = latexConverter(text)
     return css + md.markdown(text, extensions=["nl2br",
